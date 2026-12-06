@@ -161,6 +161,40 @@ hide: - navigation in liens.md
     * Utiliser les fonctions d'ordre supérieur sur les listes (`List.map`, `List.filter`, `List.fold_left`) en les combinant avec des fonctions anonymes.
 * **Exemples traités :** Fonctions numériques (exponentiation rapide, suite de Syracuse), types construits (cartes à jouer, figures géométriques, couleurs, rationnels, étudiants), dérivation numérique et dichotomie par ordre supérieur, manipulations récursives de listes.
 
+---
+
+## Semaines du 07/12 et du 14/12
+
+??? note "Chapitres concernés"
+    * Les chapitres [C0](https://fabricenativel.github.io/cpge-info/mp2i/systemes/), [C1](https://fabricenativel.github.io/cpge-info/mp2i/introC/), [C2](https://fabricenativel.github.io/cpge-info/mp2i/discipline/), [C3](https://fabricenativel.github.io/cpge-info/mp2i/pointeurs/), [C4](https://fabricenativel.github.io/cpge-info/mp2i/arithmetique/), [C5](https://fabricenativel.github.io/cpge-info/mp2i/recursivite/) et [C6](https://fabricenativel.github.io/cpge-info/mp2i/introOCaml/) des semaines précédentes
+    * Le chapitre [**C8 - Structures de données séquentielles**](https://fabricenativel.github.io/cpge-info/mp2i/sl/) :
+        * [Cours](https://fabricenativel.github.io/cpge-info/mp2i/Cours/C8/C8-cours.pdf)
+        * [TD](https://fabricenativel.github.io/cpge-info/mp2i/TD/TD8.pdf)
+        * [TP](https://fabricenativel.github.io/cpge-info/mp2i/sl/#travaux-pratiques)
+
+??? rappel "Notions du [programme officiel](https://fabricenativel.github.io/cpge-info/officiel/programme.pdf) abordées"
+    * *Section 3.1* - Types et abstraction : définition d'une structure de données abstraite comme un type muni d'opérations (constructeur, accesseur, transformateur). Distinction entre interface (type abstrait de données) et implémentation concrète (interchangeabilité, modularité). Distinction entre structure de données mutable et immuable.
+    * *Section 3.2* - Structures de données séquentielles :
+        * Structure de liste : implémentation par un tableau (statique ou redimensionnable/dynamique) et par des maillons chaînés (listes simplement ou doublement chaînées).
+        * Structure de pile (LIFO) et structure de file (FIFO) : interfaces usuelles, implémentation par un tableau (tableau borné, tableau circulaire) ou par des maillons chaînés.
+        * Comparaison du coût des opérations selon le choix de l'implémentation.
+    * *Section 1.1* - Algorithmes et programmes : analyse de la complexité, notion de coût amorti sur des exemples simples.
+    * *Annexe B.1* et *Annexe B.2* - Langage OCaml : listes immuables (`'a list`, complexité de `::` et `@`, fonctions du module `List`), piles et files immuables, et interface des modules mutables `Stack` et `Queue` (`create`, `is_empty`, `push`, `pop`, exception `Empty`).
 
 
-    
+* **Interface, implémentation et tableaux :**
+    * Distinguer clairement l'**interface** (type abstrait de données : constructeurs, accesseurs, transformateurs et leurs complexités) de l'**implémentation**, ainsi que les structures **mutables** et **immuables**.
+    * Expliquer l'organisation contiguë en mémoire d'un tableau (accès en $\mathcal{O}(1)$ par calcul d'adresse, insertion/suppression en $\mathcal{O}(n)$) et le principe des **tableaux dynamiques** (redimensionnement par doublement de la capacité conduisant à un ajout en fin en $\mathcal{O}(1)$ amorti).
+    * Comparer les complexités des opérations usuelles (accès au $i$-ième élément, recherche, ajout/suppression en tête et en fin) entre tableau statique, tableau dynamique, liste simplement chaînée et liste doublement chaînée (*deque*).
+* **Listes chaînées (C et OCaml) :**
+    * Implémenter et manipuler des listes simplement chaînées en langage C (`struct` maillon, pointeur `NULL`, création, affichage, ajout/suppression en tête en $\mathcal{O}(1)$, parcours, libération mémoire sans fuite ni déréférencement après `free`, variantes avec maillon fantôme ou liste doublement chaînée).
+    * Manipuler les listes immuables en OCaml (`'a list` ou type somme récursif), connaître la complexité des opérateurs `::` ($\mathcal{O}(1)$) et `@` ($\mathcal{O}(n_1)$) ainsi que des fonctions usuelles du module `List` (`mem`, `length`, `map`, `for_all`, `exists`, `rev`, `filter`, `iter`, `fold_left`, `fold_right`).
+* **Piles et files (interfaces et implémentations) :**
+    * Connaître la sémantique et l'interface usuelle d'une **pile** (LIFO : `est_vide`, `empiler`, `depiler`) et d'une **file** (FIFO : `est_vide`, `enfiler`, `defiler`), et savoir programmer des opérations en respectant strictement l'interface.
+    * Implémenter une pile en C par liste chaînée (tête = sommet) ou par tableau de capacité bornée (avec indice/taille courante `t`), et en OCaml de façon immuable avec `'a list` (`depiler` renvoyant le couple `(sommet, nouvelle_pile)`).
+    * Implémenter une file en C par liste chaînée avec deux pointeurs (`tete` pour défiler et `queue` pour enfiler en $\mathcal{O}(1)$, en gérant les cas limites de la file vide ou à un élément) ou par **tableau circulaire** (*ring buffer* avec indice `d` et taille `t`), et en OCaml de façon immuable à l'aide de **deux piles** (pile d'entrée et pile de sortie).
+    * Connaître l'interface des modules `Stack` et `Queue` de la bibliothèque standard d'OCaml (`create`, `is_empty`, `push`, `pop`).
+* **Complexité amortie : (à partir du 14/12)** 
+    * Expliquer la notion de coût amorti et utiliser la **méthode du potentiel** ($\widehat{c_i} = c_i + \Phi(S_i) - \Phi(S_{i-1})$) sur les exemples classiques du cours et du TD : pile avec `multipop`, file implémentée par deux piles, redimensionnement par doublement d'un tableau dynamique (`append`), compteur binaire.
+* **Exemples traités :** Inversion au sommet d'une pile, calcul de la taille d'une file via son interface, pile avec accès au minimum en $\mathcal{O}(1)$, chasse aux bugs mémoire et renversement en place d'une liste chaînée en C, tableaux dynamiques (`list`/`vector` en C), file de priorité par liste triée, expressions bien parenthésées, évaluation en notation polonaise inverse (NPI), problème de Josèphe.
+
