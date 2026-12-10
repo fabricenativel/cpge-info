@@ -8,6 +8,7 @@ while not !end_of_file do
     (let _ = input_line reader in
     nl := !nl +1;)
   with
-    End_of_file -> end_of_file := true;
+    End_of_file -> end_of_file := true
 done;
+close_in reader;
 Printf.printf "Le fichier %s contient %d lignes \n" filename !nl;;
