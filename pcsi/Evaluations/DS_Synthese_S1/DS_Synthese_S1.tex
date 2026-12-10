@@ -1,0 +1,287 @@
+\PassOptionsToPackage{dvipsnames,table}{xcolor}
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{DS}
+
+\begin{document}
+
+\input{\detokenize{/home/fenarius/Travail/Cours/cpge-info/latex/Macros.tex}}
+\ModeConcours
+\DS{PCSI}{1}{Décembre 2026}
+
+\setboolean{corrige}{false}
+
+\alertbox{\danger}{Consignes}{
+	\begin{itemize}
+		\item[\textbullet] Durée de l'épreuve : \textit{2 heures}. La calculatrice n'est \textit{pas autorisée}.
+		\item[\textbullet] Les programmes demandés doivent être écrits en \textit{Python} (en incluant lorsque c'est pertinent les annotations de type et les vérifications de préconditions par {\tt assert}).
+		\item[\textbullet] On pourra toujours librement utiliser une fonction demandée à une question précédente même si cette question n'a pas été traitée.
+		\item[\textbullet] Veillez à présenter vos idées et vos réponses partielles même si vous ne trouvez pas la solution complète à une question.
+		\item[\textbullet] La clarté et la lisibilité de la rédaction et des programmes sont des éléments de notation.
+	\end{itemize}
+}
+
+% ==============================================================================
+% EXERCICE 1 : QUESTIONS DE COURS (C0, C1, C2, C3, C5)
+% ==============================================================================
+\begin{Exercise}[title = {Questions de cours}]\\
+	\Question{Recopier et compléter le tableau suivant en indiquant le \textit{type} et la \textit{valeur} de chaque expression Python. Les deux premières lignes sur fond gris sont des exemples déjà complétés.\\[0.15cm]
+		\renewcommand{\arraystretch}{1.15}
+		\begin{tabularx}{\linewidth}{|>{\tt}p{6.8cm}|>{\tt}p{2.2cm}|>{\tt}X|}
+			\hline
+			\textrm{\textbf{Expression}} & \textrm{\textbf{Type}} & \textrm{\textbf{Valeur}} \\
+			\hline
+			\rowcolor{gray!20} 5 == 3 & bool & False \\
+			\hline
+			\rowcolor{gray!20} 3 * 8 + 1 & int & 25 \\
+			\hline
+			17 // 5 & \comp{int} & \comp{3} \\
+			\hline
+			17 / 5 & \comp{float} & \comp{3.4} \\
+			\hline
+			2 ** 5 & \comp{int} & \comp{32} \\
+			\hline
+			"PC" * 2 + "SI" & \comp{str} & \comp{"PCPCSI"} \\
+			\hline
+			len([0] * 6) & \comp{int} & \comp{6} \\
+			\hline
+			(13 \% 4, 13 // 4) & \comp{tuple} & \comp{(1, 3)} \\
+			\hline
+			[2 * k + 1 for k in range(4)] & \comp{list} & \comp{[1, 3, 5, 7]} \\
+			\hline
+			3 in \{1: 3, 2: 5, 4: 3\} & \comp{bool} & \comp{False} \\
+			\hline
+			"physique"[2:6] & \comp{str} & \comp{"ysiq"} \\
+			\hline
+			10 \% 3 == 1 and 4 > 5 & \comp{bool} & \comp{False} \\
+			\hline
+		\end{tabularx}
+	}
+
+	\Question{Opérateurs, tests et boucles {\tt range} :
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item Écrire en Python une expression booléenne traduisant chacune des conditions suivantes : (a) l'entier {\tt n} est pair ; (b) l'entier {\tt n} est divisible à la fois par $3$ et par $5$ ; (c) le réel {\tt x} appartient à l'intervalle $[0, 20]$ ; (d) la chaîne de caractères {\tt s} n'est pas vide.
+			\item Donner la suite exacte des valeurs successivement prises par la variable {\tt i} dans les boucles suivantes : \mintinline{python}{for i in range(5)}, \mintinline{python}{for i in range(2, 10, 3)} et \mintinline{python}{for i in range(10, 2, -2)}.
+		\end{itemize}
+	}
+	\tcor{
+		\begin{itemize}
+			\item (a) {\tt n \% 2 == 0} ; (b) {\tt n \% 3 == 0 and n \% 5 == 0} (ou {\tt n \% 15 == 0}) ; (c) {\tt 0 <= x <= 20} (ou {\tt x >= 0 and x <= 20}) ; (d) {\tt len(s) > 0} (ou {\tt s != ""}).
+			\item {\tt range(5)} : {\tt 0, 1, 2, 3, 4} ; {\tt range(2, 10, 3)} : {\tt 2, 5, 8} ; {\tt range(10, 2, -2)} : {\tt 10, 8, 6, 4}.
+		\end{itemize}
+	}
+
+	\Question{Écrire l'instruction Python permettant d'importer uniquement la fonction {\tt randint} depuis le module {\tt random}.}
+	\tcor{
+		\mintinline{python}{from random import randint} (on peut également écrire \mintinline{python}{import random}, auquel cas l'appel devra s'écrire {\tt random.randint(a, b)}).
+	}
+
+	\Question{On donne ci-dessous la documentation (\textit{docstring}) de la fonction {\tt randint} du module {\tt random} :
+		\begin{quote}
+			{\tt randint(a, b)} : \textit{renvoie un entier aléatoire {\tt N} tel que {\tt a <= N <= b}.}
+		\end{quote}
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item Écrire une expression utilisant {\tt randint} qui simule le résultat du lancer d'un dé équilibré à $6$ faces (entier compris entre $1$ et $6$).
+			\item Écrire en une seule ligne (par compréhension) une instruction créant une liste {\tt lancers} contenant les résultats de $50$ lancers indépendants d'un dé à $6$ faces.
+		\end{itemize}
+	}
+	\tcor{
+		\begin{itemize}
+			\item \mintinline{python}{randint(1, 6)}
+			\item \mintinline{python}{lancers = [randint(1, 6) for k in range(50)]}
+		\end{itemize}
+	}
+
+	\ifcorrige\else\newpage\fi
+	\Question{On suppose définie la liste \mintinline{python}{valeurs = [4, 9, 2, 7, 5, 11]}.
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item Que valent les expressions {\tt valeurs[-1]} et {\tt valeurs[1:4]} ?
+			\item Pourquoi l'expression {\tt valeurs[len(valeurs)]} déclenche-t-elle une erreur, et quel est le nom de cette erreur ?
+			\item On exécute successivement \mintinline{python}{x = valeurs.pop()} puis \mintinline{python}{valeurs.append(x + 1)}. Quelle est la valeur de {\tt x} et quel est le nouveau contenu de {\tt valeurs} ?
+			\item On exécute ensuite \mintinline{python}{copie = valeurs} puis \mintinline{python}{copie[0] = 99}. Que vaut alors {\tt valeurs[0]} ? Expliquer brièvement pourquoi et indiquer comment créer une copie indépendante de {\tt valeurs}.
+		\end{itemize}
+	}
+	\tcor{
+		\begin{itemize}
+			\item {\tt valeurs[-1]} vaut {\tt 11} (dernier élément) et {\tt valeurs[1:4]} vaut {\tt [9, 2, 7]} (indice $4$ exclu).
+			\item Les indices valides vont de $0$ à {\tt len(valeurs) - 1} : accéder à l'indice {\tt len(valeurs)} sort des bornes et lève une {\tt IndexError}.
+			\item {\tt pop()} retire et renvoie le dernier élément, donc {\tt x} vaut {\tt 11}, puis {\tt append(12)} ajoute {\tt 12} en fin de liste : {\tt valeurs} contient {\tt [4, 9, 2, 7, 5, 12]}.
+			\item {\tt valeurs[0]} vaut {\tt 99}. Les listes étant \textit{mutables}, l'affectation {\tt copie = valeurs} ne duplique pas la liste : les deux variables référencent le même objet en mémoire. Pour créer une copie indépendante, on peut utiliser {\tt valeurs.copy()} (ou {\tt valeurs[:]} ou {\tt [v for v in valeurs]}).
+		\end{itemize}
+	}
+
+	\Question{Création et parcours de listes :
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item Écrire une instruction Python (en une seule ligne) permettant de créer chacune des listes suivantes : {\tt l1} contenant les carrés des entiers de $1$ à $15$ inclus ($1, 4, 9, \dots, 225$) ; {\tt l2} contenant les multiples de $3$ compris entre $0$ et $30$ inclus ; {\tt l3} contenant $20$ fois l'entier $0$.
+			\item Soit {\tt lst} une liste quelconque. Écrire une boucle {\tt for} affichant chaque élément de {\tt lst} en parcourant la liste \textit{par valeurs}, puis une seconde boucle {\tt for} faisant le même affichage en parcourant la liste \textit{par indices}.
+		\end{itemize}
+	}
+	\tcor{
+		\begin{itemize}
+			\item \mintinline{python}{l1 = [k ** 2 for k in range(1, 16)]}, \mintinline{python}{l2 = [3 * k for k in range(11)]} (ou \mintinline{python}{[k for k in range(0, 31, 3)]}), \mintinline{python}{l3 = [0] * 20}.
+			\item Parcours par valeurs : {\tt for elt in lst: print(elt)}.\\
+			Parcours par indices : {\tt for i in range(len(lst)): print(lst[i])}.
+		\end{itemize}
+	}
+
+	\Question{On considère le dictionnaire des masses molaires \mintinline{python}{masses = {"H": 1.0, "C": 12.0, "O": 16.0}}.
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item Que se passe-t-il lors de l'évaluation de {\tt masses["N"]} ?
+			\item Que renvoient les deux expressions booléennes \mintinline{python}{"O" in masses} et \mintinline{python}{16.0 in masses} ?
+			\item Écrire les trois instructions permettant successivement d'ajouter l'azote (clé {\tt "N"}, valeur {\tt 14.0}), de modifier la valeur associée à {\tt "H"} en {\tt 1.008}, puis de supprimer la clé {\tt "C"}.
+			\item Écrire une boucle {\tt for} parcourant {\tt masses} et affichant pour chaque élément son symbole suivi de sa masse molaire (par exemple {\tt H 1.008}).
+		\end{itemize}
+	}
+	\tcor{
+		\begin{itemize}
+			\item La clé {\tt "N"} n'existe pas dans le dictionnaire : Python lève une erreur {\tt KeyError}.
+			\item {\tt "O" in masses} vaut {\tt True} (car {\tt "O"} est une clé), tandis que {\tt 16.0 in masses} vaut {\tt False} (l'opérateur {\tt in} teste uniquement l'appartenance aux \textit{clés}, pas aux valeurs).
+			\item {\tt masses["N"] = 14.0}, puis {\tt masses["H"] = 1.008}, puis {\tt del masses["C"]}.
+			\item {\tt for elem in masses: print(elem, masses[elem])}.
+		\end{itemize}
+	}
+
+	\medskip
+	\alertbox{\livre}{Documentation utile sur les fichiers et les chaînes de caractères}{
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item[\textbullet] {\tt open(nom, mode)} : ouvre le fichier {\tt nom} et renvoie un descripteur de fichier ({\tt mode = "r"} pour la lecture, {\tt "w"} pour l'écriture en créant ou écrasant le fichier, {\tt "a"} pour l'ajout en fin de fichier).
+			\item[\textbullet] {\tt f.readlines()} : lit toutes les lignes du fichier ouvert {\tt f} et renvoie une liste de chaînes de caractères (chaque ligne conservant son caractère de saut de ligne {\tt "\textbackslash n"}).
+			\item[\textbullet] {\tt f.write(s)} : écrit la chaîne de caractères {\tt s} dans le fichier {\tt f} ouvert en écriture (sans ajouter de saut de ligne automatiquement).
+			\item[\textbullet] {\tt f.close()} : ferme le fichier {\tt f}.
+			\item[\textbullet] {\tt s.strip()} : renvoie une copie de la chaîne {\tt s} débarrassée des espaces et sauts de ligne en début et en fin.
+		\end{itemize}
+	}
+
+	\Question{Un fichier texte {\tt mesures.txt} contient un nombre flottant par ligne (par exemple {\tt 12.4}, {\tt 15.1}, {\tt -3.5}, \dots). En utilisant les fonctions rappelées ci-dessus, écrire une fonction {\tt lire\_mesures(nom\_fichier: str) -> list} qui ouvre le fichier {\tt nom\_fichier} en lecture, lit toutes ses lignes, ferme le fichier et renvoie la liste des nombres de type {\tt float} correspondants.}
+	\ifcorrige
+		\corpartPython{fichiers_cours.py}{}{}{1}{8}
+	\fi
+
+	\Question{Écrire une fonction {\tt sauvegarder\_mots(nom\_fichier: str, mots: list) -> None} qui ouvre le fichier {\tt nom\_fichier} en écriture, écrit chaque chaîne de la liste {\tt mots} sur une ligne distincte (en ajoutant le saut de ligne {\tt "\textbackslash n"}), puis ferme le fichier. Que se passe-t-il si le fichier {\tt nom\_fichier} existait déjà sur le disque ?}
+	\tcor{
+		Si le fichier {\tt nom\_fichier} existait déjà, son ancien contenu est intégralement effacé (écrasé) lors de l'ouverture en mode {\tt "w"}.
+	}
+	\ifcorrige
+		\corpartPython{fichiers_cours.py}{}{}{11}{15}
+	\fi
+\end{Exercise}
+
+\newpage
+
+% ==============================================================================
+% EXERCICE 2 : FONCTION MYSTERE, DISCIPLINE ET RECURSIVITE (C4, C6)
+% ==============================================================================
+\begin{Exercise}[title = {Analyse d'une fonction et récursivité}]\\
+	On considère la fonction Python {\tt mystere} suivante :
+
+	\inputpartPython{mystere.py}{}{}{1}{7}
+
+	\Question{Donner le résultat (ou l'erreur) produit par chacun des appels suivants : {\tt mystere(-5)}, {\tt mystere(0)} et {\tt mystere(8)}.}
+	\tcor{
+		\begin{itemize}
+			\item {\tt mystere(-5)} : la précondition {\tt assert n >= 0} échoue et déclenche une erreur {\tt AssertionError} avec le message {\tt "n doit être positif ou nul"} ;
+			\item {\tt mystere(0)} : la boucle {\tt while} n'est pas exécutée et la fonction renvoie {\tt 0} ;
+			\item {\tt mystere(8)} : un tour de boucle donne {\tt s = 8} et {\tt n = 0}, la fonction renvoie {\tt 8}.
+		\end{itemize}
+	}
+
+	\Question{On effectue l'appel {\tt mystere(4075)}. Recopier et compléter le tableau suivant donnant les valeurs des variables {\tt n} et {\tt s} au cours de l'exécution :\\[0.15cm]
+		\begin{center}
+			\renewcommand{\arraystretch}{1.15}
+			\begin{tabular}{|l|>{\tt}c|>{\tt}c|}
+				\cline{2-3}
+				\multicolumn{1}{l|}{} & n & s \\
+				\hline
+				valeurs initiales & 4075 & 0 \\
+				\hline
+				après 1 tour de boucle & \comp{407} & \comp{5} \\
+				\hline
+				après 2 tours de boucle & \comp{40} & \comp{12} \\
+				\hline
+				après 3 tours de boucle & \comp{4} & \comp{12} \\
+				\hline
+				après 4 tours de boucle & \comp{0} & \comp{16} \\
+				\hline
+			\end{tabular}
+		\end{center}
+	}
+
+	\Question{Proposer une \textit{spécification} pour la fonction {\tt mystere} en précisant son rôle, le type de son argument et de son résultat ainsi que ses éventuelles préconditions, puis proposer un jeu de $3$ tests {\tt assert} pertinents (comprenant au moins un cas limite).}
+	\tcor{
+		La fonction {\tt mystere} prend en argument un entier {\tt n} positif ou nul (précondition : $n \geqslant 0$) et renvoie un entier égal à la \textit{somme des chiffres} de {\tt n} en base $10$.\\
+		Exemple de jeu de tests : {\tt assert mystere(0) == 0} (cas limite), {\tt assert mystere(8) == 8} (un seul chiffre), {\tt assert mystere(4075) == 16} (cas général avec un chiffre $0$).
+	}
+
+	\Question{Écrire une version \textit{récursive} {\tt somme\_chiffres\_rec(n: int) -> int} calculant la somme des chiffres d'un entier naturel {\tt n} (on veillera à préciser clairement la condition d'arrêt).}
+	\ifcorrige
+		\corpartPython{mystere.py}{}{}{10}{14}
+	\fi
+
+	\Question{On appelle \textit{racine numérique} d'un entier naturel $n$ le chiffre unique obtenu en remplaçant de manière répétée $n$ par la somme de ses chiffres jusqu'à obtenir un nombre strictement inférieur à $10$. Par exemple, pour $n = 4075$, on obtient $4075 \to 16 \to 7$, donc la racine numérique de $4075$ est $7$.\\
+	En utilisant {\tt somme\_chiffres\_rec}, écrire une fonction \textit{récursive} {\tt racine\_numerique(n: int) -> int} qui renvoie la racine numérique de {\tt n}.}
+	\ifcorrige
+		\corpartPython{mystere.py}{}{}{17}{21}
+	\fi
+\end{Exercise}
+
+\ifcorrige\else\newpage\fi
+
+% ==============================================================================
+% EXERCICE 3 : GESTION D'UN STOCK DE CUISINE ET RECETTES (C2, C4, C5)
+% ==============================================================================
+\begin{Exercise}[title = {Gestion d'un stock de cuisine et recettes}]\\
+	Pour gérer les ingrédients d'une cuisine, on représente aussi bien un \textit{stock} qu'une \textit{recette} par un dictionnaire Python associant à chaque nom d'ingrédient (de type {\tt str}) une quantité entière strictement positive (de type {\tt int}, exprimée dans l'unité usuelle de l'ingrédient). On utilisera les dictionnaires ci-dessous dans les exemples :
+	\begin{center}
+		\begin{minipage}{0.92\linewidth}
+\begin{minted}[linenos=false,fontsize=\small]{python}
+stock = {"farine": 1000, "sucre": 300, "oeufs": 6, "beurre": 250}
+crepes = {"farine": 250, "oeufs": 3, "lait": 500}
+quatre_quarts = {"farine": 200, "sucre": 200, "oeufs": 4, "beurre": 200}
+\end{minted}
+		\end{minipage}
+	\end{center}
+
+	\Question{En vous appuyant sur les dictionnaires ci-dessus, expliquer pourquoi la recette {\tt crepes} n'est pas réalisable avec {\tt stock}, tandis que la recette {\tt quatre\_quarts} l'est. Combien de fois au maximum peut-on réaliser {\tt quatre\_quarts} avec ce stock ?}
+	\tcor{
+		La recette {\tt crepes} nécessite l'ingrédient {\tt "lait"} qui n'est pas présent dans {\tt stock} : elle n'est donc pas réalisable. En revanche, tous les ingrédients de {\tt quatre\_quarts} sont présents dans {\tt stock} en quantité suffisante ($1000 \geqslant 200$, $300 \geqslant 200$, $6 \geqslant 4$ et $250 \geqslant 200$).\\
+		On peut réaliser {\tt quatre\_quarts} au maximum $1$ fois (car $300 // 200 = 1$, $6 // 4 = 1$ et $250 // 200 = 1$).
+	}
+
+	\Question{Écrire une fonction {\tt est\_realisable(recette: dict, stock: dict) -> bool} qui renvoie {\tt True} si le stock permet de réaliser au moins une fois {\tt recette}, et {\tt False} sinon (on veillera à vérifier la présence de chaque ingrédient dans {\tt stock} avant d'accéder à sa quantité).}
+	\ifcorrige
+		\corpartPython{cuisine.py}{}{}{1}{5}
+	\fi
+
+	\Question{Écrire une fonction {\tt nb\_max(recette: dict, stock: dict) -> int} qui renvoie le nombre entier maximal de fois que l'on peut réaliser {\tt recette} (supposée non vide) à partir de {\tt stock}.\\
+	Par exemple, {\tt nb\_max(crepes, stock)} renvoie {\tt 0} et {\tt nb\_max(quatre\_quarts, stock)} renvoie {\tt 1}.}
+	\ifcorrige
+		\corpartPython{cuisine.py}{}{}{8}{17}
+	\fi
+
+	\Question{Écrire une fonction {\tt preparer(recette: dict, stock: dict) -> None} qui \textit{modifie directement} le dictionnaire {\tt stock} en retranchant les quantités nécessaires à la réalisation d'une fois {\tt recette} (on vérifiera au préalable à l'aide d'une instruction {\tt assert} que la recette est réalisable). Si la quantité d'un ingrédient atteint $0$, on supprimera cette clé de {\tt stock}.\\
+	Expliquer brièvement pourquoi cette fonction n'a pas besoin d'instruction {\tt return} pour que la modification du stock soit visible après l'appel.}
+	\tcor{
+		Les dictionnaires sont des structures \textit{mutables} en Python : lors de l'appel, la fonction reçoit une référence vers le dictionnaire passé en argument, de sorte que les modifications effectuées sur {\tt stock} à l'intérieur de {\tt preparer} persistent après la fin de l'appel.
+	}
+	\ifcorrige
+		\corpartPython{cuisine.py}{}{}{20}{25}
+	\fi
+
+	\Question{Écrire une fonction {\tt liste\_courses(recette: dict, stock: dict, k: int) -> dict} qui renvoie un dictionnaire indiquant, pour préparer $k$ fois {\tt recette} ($k \geqslant 1$), les ingrédients manquants ainsi que la quantité exacte à acheter pour chacun d'eux (les ingrédients déjà disponibles en quantité suffisante ne doivent pas y figurer).\\
+	Par exemple, {\tt liste\_courses(quatre\_quarts, stock, 2)} renvoie :
+	\begin{center}
+		\mintinline{python}{{"sucre": 100, "oeufs": 2, "beurre": 150}}
+	\end{center}
+	}
+	\ifcorrige
+		\corpartPython{cuisine.py}{}{}{28}{39}
+	\fi
+
+	\Question{Un livre de cuisine est représenté par un dictionnaire {\tt livre} associant à chaque nom de plat ({\tt str}) sa recette ({\tt dict}), par exemple \mintinline{python}{{"crepes": crepes, "quatre_quarts": quatre_quarts}}.\\
+	Écrire une fonction {\tt recettes\_possibles(livre: dict, stock: dict) -> list} qui renvoie la liste des noms de plats du livre réalisables avec {\tt stock}.}
+	\ifcorrige
+		\corpartPython{cuisine.py}{}{}{42}{47}
+	\fi
+\end{Exercise}
+
+\end{document}

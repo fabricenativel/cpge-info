@@ -1,0 +1,303 @@
+\PassOptionsToPackage{dvipsnames,table}{xcolor}
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{DS}
+
+\begin{document}
+
+\input{\detokenize{/home/fenarius/Travail/Cours/cpge-info/latex/Macros.tex}}
+\ModeConcours
+\DS{MP2I}{3}{Décembre 2026}
+
+\setboolean{corrige}{false}
+
+\alertbox{\danger}{Consignes}{
+	\begin{itemize}
+		\item[\textbullet] Les programmes demandés doivent être écrits en C ou en OCaml suivant l'exercice. Dans le cas du C, on suppose que les bibliothèques standard usuelles ({\tt <stdio.h>}, {\tt <stdlib.h>}, {\tt <stdbool.h>}, {\tt <assert.h>}) sont déjà importées.
+		\item[\textbullet] On pourra toujours librement utiliser une fonction demandée à une question précédente même si cette question n'a pas été traitée.
+		\item[\textbullet] Veillez à présenter vos idées et vos réponses partielles même si vous ne trouvez pas la solution complète à une question.
+		\item[\textbullet] La clarté et la lisibilité de la rédaction et des programmes sont des éléments de notation.
+	\end{itemize}
+}
+
+% ==============================================================================
+% EXERCICE 1 : PROBLEME 2-SUM
+% ==============================================================================
+\begin{Exercise}[title = {Problème 2-SUM dans un tableau trié}]\\
+	Dans cet exercice, les fonctions demandées doivent être écrites en langage C. On ne tiendra pas compte d'éventuels dépassements de capacité sur les entiers.
+
+
+	On dispose d'un tableau $t$ de $n$ entiers ($n \in \N$) \textit{trié par ordre croissant} au sens large ($t[0] \leqslant t[1] \leqslant \dots \leqslant t[n-1]$) ainsi que d'un entier cible $s$. On souhaite écrire une fonction qui renvoie :
+	\begin{itemize}
+	\item un couple d'indices \textit{distincts} $i$ et $j$ dans $\intN{0}{n-1}$ tels que $t[i] + t[j] = s$ lorsqu'au moins un tel couple existe ;
+	\item le couple $(-1,-1)$ sinon.
+	\end{itemize}
+	Par exemple, sur le tableau \mintinline{c}{{-5, -3, 1, 5, 7, 8}} :
+	\begin{itemize}
+		\item si la somme cherchée est {\tt 2}, alors la fonction peut renvoyer le couple {\tt (0,4)} (car {\tt t[0]+t[4]=2}) ou le couple {\tt (1,3)} (car on a aussi {\tt t[1]+t[3]=2}). Mais le couple {\tt (2,2)} n'est pas une solution valide car les deux indices doivent être distincts ;
+		\item si la somme cherchée est {\tt 1}, alors la fonction renvoie le couple {\tt (-1,-1)}.
+	\end{itemize}
+
+	
+
+	\ExePart[name = Approche naïve]
+
+	Pour pouvoir renvoyer deux entiers, on définit le type structuré {\tt couple} et on donne ci-dessous une première implémentation naïve en langage C :
+
+	\inputpartC{deux_somme.c}{}{\footnotesize}{5}{28}
+
+	\Question{En justifiant votre réponse, donner la complexité de la fonction {\tt deux\_somme\_naif}.}
+	\tcor{
+			La boucle extérieure d'indice {\tt i} est effectuée au plus $n$ fois et elle contient une boucle elle-même effectuée au plus $n$ fois et ne contenant que des opérations élémentaires. La complexité temporelle dans le pire des cas est donc quadratique, en $\GO(n^2)$.
+	}
+	
+	\Question{Dans la fonction {\tt deux\_somme\_naif}, chaque couple d'indices distincts est testé deux fois, une fois dans chaque ordre. Modifier la boucle intérieure d'indice {\tt j} de façon à ne tester chaque couple qu'une seule fois et à exclure directement les couples avec deux indices égaux. Cela modifie-t-il la complexité de la fonction {\tt deux\_somme\_naif} ?}
+	\tcor{
+		Il suffit de tester les couples {\tt (i,j)} avec {\tt j > i}, ce qui donne : \\
+		\mintinline{c}{for (int j = i + 1; j < n; j++)}\\
+		Le test {\tt (i != j)} de la ligne suivante peut être supprimé car il est toujours vrai. La boucle intérieure est alors exécutée {\tt n - 1 - i} fois pour $i \in \intN{0}{n-1}$, soit au total $\sum_{i=0}^{n-1} (n - 1 - i) = \frac{n(n-1)}{2}$ itérations, ce qui donne toujours une complexité quadratique en $\GO(n^2)$ (seule la constante multiplicative est divisée par $2$).
+	}
+	\Question{Quelle serait la signature de la fonction {\tt deux\_somme} si on souhaite qu'elle ne renvoie rien mais qu'elle modifie deux variables passées en argument qui doivent contenir après appel les indices {\tt (i,j)} cherchés ? Justifier votre réponse.}
+	\tcor{En langage C, les paramètres sont passés par copie ; si on souhaite modifier leur valeur, on doit donc passer un pointeur. Ce qui donne ici :
+	\mintinline{c}{void deux_somme(int t[], int n, int s, int *pi, int *pj)}
+	}
+
+	\ExePart[name = Amélioration par recherche dichotomique]
+
+	\Question{Rappeler rapidement le principe de l'algorithme de la recherche dichotomique dans un tableau trié. En donner une implémentation \textit{récursive} sous la forme d'une fonction de signature : \\ \mintinline{c}{int recherche_dicho(int t[], int d, int f, int x)} qui renvoie un indice $j \in \intN{d}{f}$ tel que $t[j] = x$ si l'entier {\tt x} apparaît dans la tranche $t[d \dots f]$ du tableau trié $t$ (pour $0 \leqslant d \leqslant f < n$) et {\tt -1} sinon.}
+	\tcor{À chaque étape, on compare {\tt x} à l'élément central de la zone de recherche : en cas d'égalité on renvoie l'indice de cet élément, sinon on relance récursivement la recherche dans la moitié de la zone de recherche qui convient (et on renvoie {\tt -1} lorsque la zone est vide, c'est-à-dire $f < d$).}
+	\ifcorrige
+		\corpartC{deux_somme.c}{}{\small}{48}{64}
+	\fi
+	\Question{Écrire les équations de complexité de la recherche dichotomique, puis résoudre ces équations et en déduire la complexité de la fonction {\tt recherche\_dicho} (on pourra supposer que la taille $n$ de la zone de recherche est une puissance de $2$, c'est-à-dire $n = 2^k$).}
+	\tcor{
+		En notant $T(n)$ le nombre d'opérations élémentaires dans le pire des cas pour une tranche de taille $n$, chaque appel effectue un nombre constant $c$ d'opérations (calcul du milieu, comparaisons) puis au plus un appel récursif sur une moitié de taille au plus $\lfloor n/2 \rfloor$ :
+		\[
+			\left\{
+			\begin{aligned}
+				T(1) &= c_0, \\
+				T(n) &= T(\lfloor n/2 \rfloor) + c \quad \text{pour } n \geqslant 2.
+			\end{aligned}
+			\right.
+		\]
+		Pour $n = 2^k$ (avec $k = \log_2 n$), on obtient $T(2^k) = T(2^{k-1}) + c$, d'où par sommation télescopique :
+		\[
+			T(2^k) = T(1) + k \cdot c = c_0 + c \log_2 n.
+		\]
+		La complexité temporelle dans le pire des cas de {\tt recherche\_dicho} est donc logarithmique, en $\GO(\log n)$.
+	}
+	\Question{En utilisant la fonction {\tt recherche\_dicho}, écrire une nouvelle version de la fonction {\tt deux\_somme} (renvoyant un {\tt couple}) qui, pour tout indice {\tt i}, recherche s'il existe \textit{dans la partie de tableau pertinente} la valeur {\tt s - t[i]} (on justifiera brièvement le choix des bornes).}
+	\tcor{
+		Pour un indice $i$ fixé, on recherche $s - t[i]$ dans la tranche $t[i+1 \dots n-1]$. En effet, chercher sur la totalité du tableau $t[0 \dots n-1]$ risquerait de retrouver l'indice $i$ lui-même lorsque $2\,t[i] = s$ (alors que les deux indices doivent être distincts) et retesterait inutilement les indices inférieurs à $i$ déjà traités.
+	}
+	\ifcorrige
+		\corpartC{deux_somme.c}{}{\small}{66}{80}
+	\fi
+	
+	\Question{Justifier que la complexité temporelle de cette nouvelle approche est en $\GO(n \log n)$.}
+	\tcor{
+		La boucle {\tt for} effectue au plus $n - 1$ itérations. À chaque itération $i$, l'appel à {\tt recherche\_dicho} porte sur une tranche de taille $n - 1 - i \leqslant n$, donc a un coût en $\GO(\log n)$. Par conséquent, la complexité temporelle dans le pire des cas est majorée par $(n - 1) \times \GO(\log n) = \GO(n \log n)$.
+	}
+
+	\ExePart[name = Algorithme optimal à deux indices]
+
+	On peut encore améliorer la complexité en maintenant deux indices $g$ et $d$ initialisés aux extrémités du tableau et en les rapprochant progressivement, selon l'algorithme ci-dessous :
+
+	\begin{algorithm}[H]
+		\DontPrintSemicolon
+		\caption{Algorithme optimal à deux indices}
+		\Entree{Un tableau d'entiers trié $t$ de taille $n$, un entier cible $s$}
+		\Sortie{Un couple d'indices $(i, j)$ avec $0 \leqslant i < j \leqslant n-1$ tel que $t[i] + t[j] = s$, ou $(-1, -1)$ sinon}
+		\everypar={\footnotesize \textcolor{gray}{\nl}}
+		$g \leftarrow 0$\;
+		$d \leftarrow n - 1$\;
+		\Tq{$g < d$}{
+			$\textit{somme} \leftarrow t[g] + t[d]$\;
+			\Si{$\textit{somme} = s$}{
+				\Return $(g, d)$\;
+			}
+			\SinonSi{$\textit{somme} < s$}{
+				$g \leftarrow g + 1$\;
+			}
+			\Sinon{
+				$d \leftarrow d - 1$\;
+			}
+		}
+		\Return $(-1, -1)$
+	\end{algorithm}
+
+	\Question{Exécuter à la main cet algorithme sur le tableau trié $t = [-5,\, -1,\, 2,\, 4,\, 7,\, 11,\, 15]$ pour $s = 9$, puis pour $s = 12$, en complétant les tableaux ci-dessous (les valeurs de $g$ et $d$ sont données au début de chaque tour de boucle, avant leur mise à jour) :
+
+		\medskip
+		\begin{center}
+			\small
+			\begin{tabular}{|c|c|c|c|}
+				\multicolumn{4}{c}{\textbf{Cas $s = 9$}} \\
+				\hline
+				Tour & $g$ & $d$ & $t[g] + t[d]$ \\
+				\hline
+				1 & $0$ & $6$ & $10$ \\
+				\hline
+				2 & \comp{$0$} & \comp{$5$} & \comp{$6$} \\
+				\hline
+				3 & \comp{$1$} & \comp{$5$} & \comp{$10$} \\
+				\hline
+				4 & \comp{$1$} & \comp{$4$} & \comp{$6$} \\
+				\hline
+				5 & \comp{$2$} & \comp{$4$} & \comp{$9$} \\
+				\hline
+				Résultat & \multicolumn{3}{c|}{\comp{\textbf{$(2, 4)$}}} \\
+				\hline
+			\end{tabular}
+			\qquad
+			\begin{tabular}{|c|c|c|c|}
+				\multicolumn{4}{c}{\textbf{Cas $s = 12$}} \\
+				\hline
+				Tour & $g$ & $d$ & $t[g] + t[d]$ \\
+				\hline
+				1 & $0$ & $6$ & $10$ \\
+				\hline
+				2 & \comp{$1$} & \comp{$6$} & \comp{$14$} \\
+				\hline
+				3 & \comp{$1$} & \comp{$5$} & \comp{$10$} \\
+				\hline
+				4 & \comp{$2$} & \comp{$5$} & \comp{$13$} \\
+				\hline
+				5 & \comp{$2$} & \comp{$4$} & \comp{$9$} \\
+				\hline
+				6 & \comp{$3$} & \comp{$4$} & \comp{$11$} \\
+				\hline
+				Sortie & \comp{$4$} & \comp{$4$} & \comp{\textbf{$(-1, -1)$}} \\
+				\hline
+			\end{tabular}
+		\end{center}
+	}
+
+	\Question{Prouver que cet algorithme termine pour tout $n \in \N$.}
+	\tcor{
+		Si $n \leqslant 1$, on a $g = 0 \geqslant n - 1 = d$, donc on n'entre pas dans la boucle {\tt Tant que} et l'algorithme termine immédiatement.\\
+		Si $n \geqslant 2$, considérons la quantité $V = d - g$ :
+		\begin{itemize}
+			\item $V$ est un entier comme différence de deux entiers ;
+			\item avant d'entrer dans la boucle, $V = n - 1 \geqslant 1 > 0$, et tant que la condition d'entrée $g < d$ est satisfaite, on a $V \geqslant 1$ ; après incrémentation de $g$ ou décrémentation de $d$, $V$ diminue de $1$, donc reste positif ou nul ($V \in \N$) ;
+			\item à chaque itération qui ne renvoie pas $(g, d)$, soit $g$ augmente de $1$ ($d$ inchangé), soit $d$ diminue de $1$ ($g$ inchangé) : dans les deux cas, $V' = V - 1 < V$ décroît strictement.
+		\end{itemize}
+		La quantité $V = d - g$ est donc un variant de boucle, ce qui prouve la terminaison de l'algorithme (en au plus $n - 1$ tours de boucle).
+	}
+
+	\Question{Prouver que cet algorithme est totalement correct.\\
+	\aide \; On pourra prouver l'invariant de boucle $\mathcal{I}$ : \og{} S'il existe un couple d'indices $(i_0, j_0)$ vérifiant $0 \leqslant i_0 < j_0 \leqslant n-1$ et $t[i_0] + t[j_0] = s$, alors $g \leqslant i_0 < j_0 \leqslant d$ \fg{}.}
+	\tcor{
+		La terminaison étant déjà établie à la question précédente, il suffit de prouver la correction partielle.
+		\begin{itemize}
+			\item Si l'algorithme renvoie $(g, d)$, c'est que $g < d$ et $t[g] + t[d] = s$ (avec $0 \leqslant g < d \leqslant n-1$ car $g$ croît depuis $0$ et $d$ décroît depuis $n-1$) : le couple renvoyé vérifie bien la spécification.
+			\item Montrons que la propriété $\mathcal{I}$ proposée est un invariant de boucle :
+			\begin{itemize}
+				\item \textbf{Initialisation :} avant la boucle, $g = 0$ et $d = n-1$. Tout couple $(i_0, j_0)$ vérifiant $0 \leqslant i_0 < j_0 \leqslant n-1$ vérifie donc $g \leqslant i_0 < j_0 \leqslant d$.
+				\item \textbf{Conservation :} supposons $\mathcal{I}$ vraie au début d'un tour de boucle où $t[g] + t[d] \neq s$, et supposons qu'il existe un couple solution $(i_0, j_0)$ tel que $g \leqslant i_0 < j_0 \leqslant d$ et $t[i_0] + t[j_0] = s$.
+				\begin{itemize}
+					\item Si $t[g] + t[d] < s$, alors $g' = g + 1$ et $d' = d$. Comme $j_0 \leqslant d$ et que $t$ est croissant, on a $t[g] + t[j_0] \leqslant t[g] + t[d] < s = t[i_0] + t[j_0]$, donc $t[g] < t[i_0]$ et par suite $i_0 \neq g$. Ainsi $i_0 > g$, soit $g' = g + 1 \leqslant i_0 < j_0 \leqslant d = d'$.
+					\item Si $t[g] + t[d] > s$, alors $g' = g$ et $d' = d - 1$. Comme $g \leqslant i_0$ et que $t$ est croissant, on a $t[i_0] + t[d] \geqslant t[g] + t[d] > s = t[i_0] + t[j_0]$, donc $t[j_0] < t[d]$ et par suite $j_0 \neq d$. Ainsi $j_0 < d$, soit $g' = g \leqslant i_0 < j_0 \leqslant d - 1 = d'$.
+				\end{itemize}
+				Dans les deux cas, $\mathcal{I}$ est conservée.
+				\item \textbf{Sortie de boucle :} si l'algorithme sort de la boucle sans avoir renvoyé de couple d'indices, on a $g \geqslant d$. Il ne peut alors exister aucun couple $(i_0, j_0)$ vérifiant $g \leqslant i_0 < j_0 \leqslant d$. Par contraposée de $\mathcal{I}$, il n'existe aucun couple solution dans $t$ : renvoyer $(-1, -1)$ est donc correct.
+			\end{itemize}
+		\end{itemize}
+		L'algorithme est donc totalement correct.
+	}
+
+	\Question{Déterminer la complexité en temps en fonction de $n$ de cet algorithme.}
+	\tcor{
+		Le variant $d - g$ vaut initialement $n - 1$ et décroît de $1$ à chaque itération, donc la boucle effectue au plus $n - 1$ tours, chacun en temps $\GO(1)$. La complexité temporelle dans le pire des cas est donc linéaire, en $\GO(n)$.
+	}
+
+	\Question{Écrire en langage C une implémentation de cet algorithme optimal sous la forme d'une fonction de signature \mintinline{c}{couple deux_somme_opt(int t[], int n, int s)}, renvoyant un couple d'indices $(i, j)$ convenable s'il en existe, et $(-1, -1)$ sinon.}
+	\ifcorrige
+		\corpartC{deux_somme.c}{}{\small}{82}{106}
+	\fi
+
+\end{Exercise}
+
+
+% ==============================================================================
+% EXERCICE 2 : ENSEMBLES EN OCAML
+% ==============================================================================
+\begin{Exercise}[title = {Ensembles d'entiers représentés par des listes triées en OCaml}]\\
+	Dans cet exercice, toutes les fonctions demandées doivent être écrites en \textit{OCaml}. \textit{On s'interdit d'utiliser les fonctions du module prédéfini {\tt List}}.
+
+	On représente un ensemble fini d'entiers relatifs  par la liste (type \mintinline{ocaml}{int list} en OCaml) de ses éléments rangés dans l'ordre strictement croissant (sans doublon). Par exemple,
+	\begin{itemize}
+		\item l'ensemble $\{-2, 4, 9\}$ est représenté par \mintinline{ocaml}{[-2; 4; 9]} ;
+		\item l'ensemble $\{11, -3\}$ est représenté par \mintinline{ocaml}{[-3; 11]} ;
+		\item l'ensemble vide $\varnothing$ est représenté par la liste vide \mintinline{ocaml}{[]}.
+	\end{itemize}
+	On dira dans la suite de l'exercice qu'une liste représentant correctement un ensemble est \textit{bien formée}.
+
+	\ExePart[name = Validation et opérations élémentaires]
+
+	\Question{Écrire une fonction \mintinline{ocaml}{est_ensemble : int list -> bool} qui renvoie {\tt true} si et seulement si la liste passée en argument représente correctement un ensemble. Par exemple, \mintinline{ocaml}{est_ensemble [-1; 5; 8]} renvoie {\tt true}, mais \mintinline{ocaml}{est_ensemble [-1; 5; 5; 8]} (présence d'un doublon) ou \mintinline{ocaml}{est_ensemble [5; -1; 8]} (non triée) renvoient {\tt false}.}
+	\ifcorrige
+		\corpartOCaml{ensembles.ml}{}{}{1}{5}
+	\fi
+	\Question{Écrire une fonction \mintinline{ocaml}{cardinal : int list -> int} qui renvoie le cardinal de la liste bien formée donnée en argument.}
+	\ifcorrige
+		\corpartOCaml{ensembles.ml}{}{}{7}{10}
+	\fi
+	\Question{Écrire une fonction récursive \mintinline{ocaml}{appartient : int -> int list -> bool} testant si un entier {\tt x} appartient à une liste bien formée {\tt ens}, en exploitant le tri pour s'arrêter dès que possible. Donner sa complexité en fonction de $n = |\mathtt{ens}|$.}
+	\ifcorrige
+		\corpartOCaml{ensembles.ml}{}{}{12}{18}
+	\fi
+	\tcor{
+		La complexité dans le pire des cas est $\GO(n)$ lorsque {\tt x} est strictement supérieur à tous les éléments de {\tt ens} (ou égal au dernier), la fonction parcourant toute la liste.
+	}
+
+	\Question{Écrire la fonction \mintinline{ocaml}{inserer : int -> int list -> int list} qui prend en argument un entier {\tt x} et une liste bien formée {\tt ens} et renvoie la liste bien formée représentant l'ensemble $\mathtt{ens} \cup \{x\}$. Par exemple, \mintinline{ocaml}{inserer 5 [-2; 7; 9]} renvoie {\tt [-2; 5; 7; 9]} et \mintinline{ocaml}{inserer 7 [-2; 7; 9]} renvoie {\tt [-2; 7; 9]}.}
+	\ifcorrige
+		\corpartOCaml{ensembles.ml}{}{}{20}{26}
+	\fi
+
+	\Question{Écrire une fonction récursive \mintinline{ocaml}{depuis_liste : int list -> int list} qui, à partir d'une liste quelconque d'entiers (non triée, avec d'éventuels doublons), construit l'ensemble bien formé correspondant à l'aide d'insertions successives en utilisant la fonction {\tt inserer} de la question précédente.}
+	\ifcorrige
+		\corpartOCaml{ensembles.ml}{}{}{36}{39}
+	\fi
+	\Question{Déterminer la complexité de la fonction {\tt depuis\_liste} en fonction de la taille $n$ de la liste donnée en argument.}
+	\tcor{
+		Pour une liste de longueur $n$ déjà triée par ordre décroissant (par exemple \mintinline{ocaml}{[n; n-1; ...; 2; 1]}), chaque appel récursif insère un élément strictement supérieur à tous ceux de l'ensemble déjà construit : la $k$-ième insertion parcourt une liste de taille $k - 1$ en temps $\GO(k)$. Le coût total est alors en $\sum_{k=1}^{n} \GO(k) = \GO(n^2)$ (quadratique).
+	}
+
+	\ExePart[name = Opérations ensemblistes]
+
+	\Question{Écrire deux fonctions récursives {\tt intersection} et {\tt union} de type \mintinline{ocaml}{int list -> int list -> int list} qui, étant données deux listes bien formées {\tt ens1} et {\tt ens2}, renvoient respectivement les ensembles bien formés représentant $\mathtt{ens1} \cap \mathtt{ens2}$ et $\mathtt{ens1} \cup \mathtt{ens2}$.}
+	\ifcorrige
+		\corpartOCaml{ensembles.ml}{}{}{76}{81}
+	\fi
+	\ifcorrige
+		\corpartOCaml{ensembles.ml}{}{}{41}{48}
+	\fi
+
+	\Question{Prouver la terminaison de la fonction {\tt union}, puis déterminer sa complexité temporelle en fonction des cardinaux $n_1$ de {\tt ens1} et $n_2$ de {\tt ens2}.}
+	\tcor{
+		\begin{itemize}
+			\item \textbf{Terminaison :} posons $V(\mathtt{ens1}, \mathtt{ens2}) = |\mathtt{ens1}| + |\mathtt{ens2}|$ (somme des longueurs des deux listes). $V$ est à valeurs dans $\N$. Lorsque l'une des deux listes est vide, la fonction s'arrête sans appel récursif. Sinon, $\mathtt{ens1} = x_1 :: q_1$ et $\mathtt{ens2} = x_2 :: q_2$ :
+			\begin{itemize}
+				\item si $x_1 = x_2$, l'appel récursif porte sur $(q_1, q_2)$ et $V$ diminue de $2$ ;
+				\item si $x_1 < x_2$, l'appel récursif porte sur $(q_1, \mathtt{ens2})$ et $V$ diminue de $1$ ;
+				\item si $x_1 > x_2$, l'appel récursif porte sur $(\mathtt{ens1}, q_2)$ et $V$ diminue de $1$.
+			\end{itemize}
+			Dans tous les cas, $V \in \N$ décroît strictement à chaque appel récursif, ce qui assure la terminaison.
+			\item \textbf{Complexité :} chaque appel effectue un nombre constant d'opérations élémentaires ($\GO(1)$, l'ajout en tête par {\tt ::} étant en temps constant) et fait décroître $V$ d'au moins $1$. Il y a donc au plus $n_1 + n_2 + 1$ appels, d'où une complexité temporelle linéaire en $\GO(n_1 + n_2)$.
+		\end{itemize}
+	}
+	\Question{On souhaite écrire \mintinline{ocaml}{est_inclus : int list -> int list -> bool} testant si $\mathtt{ens1} \subseteq \mathtt{ens2}$ pour deux ensembles bien formés {\tt ens1} et {\tt ens2} de cardinaux respectifs $n_1$ et $n_2$. Quelle serait la complexité temporelle dans le pire des cas d'une approche naïve consistant à appeler {\tt appartient x ens2} pour chaque élément {\tt x} de {\tt ens1} ? On ne demande pas d'écrire l'implémentation de cette approche mais d'en donner simplement la complexité.}
+	\tcor{Pour chacun des $n_1$ éléments de {\tt ens1}, un appel à {\tt appartient} dans {\tt ens2} coûte $\GO(n_2)$ dans le pire des cas, soit une complexité globale en $\GO(n_1 \cdot n_2)$.}
+	\Question{Écrire une version de {\tt est\_inclus} ayant une meilleure complexité que l'approche naïve décrite à la question précédente. Déterminer (en la justifiant) la complexité de cette version.}
+	\ifcorrige
+		\corpartOCaml{ensembles.ml}{}{}{59}{66}
+	\fi
+	\tcor{
+		Comme pour {\tt union}, chaque appel récursif effectue $\GO(1)$ opérations et réduit $|\mathtt{ens1}| + |\mathtt{ens2}|$ d'au moins $1$ (en s'arrêtant même immédiatement si $x < y$, car $x$ ne peut alors figurer plus loin dans {\tt ens2}). La complexité temporelle dans le pire des cas est donc linéaire en $\GO(n_1 + n_2)$ (et même $\GO(n_2)$ lorsque $\mathtt{ens1} \subseteq \mathtt{ens2}$, puisque $n_1 \leqslant n_2$).
+	}
+
+\end{Exercise}
+
+\end{document}

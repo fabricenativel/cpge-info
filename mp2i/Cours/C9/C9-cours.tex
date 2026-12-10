@@ -1,0 +1,397 @@
+\PassOptionsToPackage{dvipsnames,table}{xcolor}
+\documentclass[10pt]{beamer}
+\usepackage{Cours}
+
+\begin{document}
+
+\input{\detokenize{/home/fenarius/Travail/Cours/cpge-info/latex/MacrosCours.tex}}
+
+% Numéro et titre de chapitre
+\setcounter{numchap}{9}
+\newcommand{\Ctitle}{\cnum {OCaml : aspects impératifs}}
+\newcommand{\SPATH}{/home/fenarius/Travail/Cours/cpge-info/docs/mp2i/files/C\thenumchap}
+
+% Définition d'une structure de données
+\makess{Variables mutables}
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{block}{Introduction}
+        \begin{itemize}
+            \item<1-> Pour le moment, nous nous sommes limités aux aspects fonctionnels d'OCaml et donc aux variables et aux structures de données \textcolor{blue}{non mutables}.
+            \item<2-> Cependant, OCaml est un langage de programmation multi-paradigme : on peut donc y pratiquer la programmation impérative et manipuler des variables mutables.
+        \end{itemize}
+    \end{block}
+    
+    \begin{block}{Champ mutable d'un enregistrement}
+        \onslide<3->{On peut déclarer en OCaml un enregistrement ayant des champs mutables grâce au mot-clé \mintinline{ocaml}{mutable}.}
+        \onslide<4->{ Par exemple,
+        \inputpartOCaml{\SPATH/mutable.ml}{}{}{1}{1}}
+        \onslide<5->{\textcolor{BrickRed}{\small \danger} Pour modifier la valeur du champ, on utilise \textcolor{blue}{\tt <-}. Le symbole {\tt =} est réservé à la comparaison.}
+    \end{block}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+    \begin{exampleblock}{Exemple}
+        \inputpartOCaml{mutable.ml}{}{\small}{1}{12}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+    \begin{block}{Les références}
+        \begin{itemize}
+            \item<1-> Le type \mintinline{ocaml}{ref} est prédéfini dans OCaml et correspond exactement à ce que nous venons de faire (sauf que le champ mutable s'appelle {\tt contents}).\\
+            \onslide<2-> Par exemple, \mintinline{ocaml}{let a = {contents = 5};;} crée une variable ayant son champ mutable {\tt contents} qui vaut 5.
+            \item<3-> Afin d'alléger la syntaxe, on peut écrire directement \mintinline{ocaml}{let a = ref 5;;}. \\
+            \onslide<4->\textcolor{gray}{On retiendra que l'effet reste le même : on a créé une variable {\tt a} ayant un champ mutable entier qui contient 5.}
+            \item<5-> Si on veut accéder à la valeur du champ mutable, une syntaxe \og adoucie \fg{} est aussi disponible avec \textcolor{BrickRed}{\tt !}. On écrira par exemple \mintinline{ocaml}{print_int !a} pour afficher le contenu du champ mutable de {\tt a}. \\
+            \onslide<6->\textcolor{gray}{On retiendra que c'est identique à \mintinline{ocaml}{print_int a.contents}.}
+            \item<7-> Pour modifier la valeur de {\tt a}, une syntaxe plus simple est aussi disponible avec \textcolor{BrickRed}{\tt :=}. On écrira par exemple \mintinline{ocaml}{a := 5}.\\
+            \onslide<8-> Par exemple, \mintinline{ocaml}{a := !a + 1} permet d'incrémenter de 1 la valeur (du champ mutable) de {\tt a}.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+
+\begin{frame}{\Ctitle}{\stitle}
+    \begin{exampleblock}{Exemple}
+        Créer une référence {\tt a} vers 42 et une référence {\tt b} vers 2023. Échanger le contenu de ces deux variables en utilisant une troisième référence {\tt temp}.
+        \onslide<2->
+        \inputpartOCaml{echange.ml}{}{}{1}{5}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{alertblock}{Expressions impures, type {\tt unit} et séquence {\tt ;}}
+        {\small
+        \begin{itemize}
+            \item<1-> En OCaml, il n'existe pas d'\textit{instruction} : affectations ({\tt :=}, {\tt <-}), boucles et affichages sont des \textcolor{blue}{expressions impures} évaluées pour leur \textcolor{blue}{effet de bord}, qui renvoient \kw{()} de type \kw{unit}.
+            \item<2-> La séquence \kw{;} enchaîne deux expressions : \mintinline{ocaml}{e1 ; e2} évalue {\tt e1} (de type \kw{unit}), puis renvoie la valeur et le type de {\tt e2}.
+        \end{itemize}}
+    \end{alertblock}
+    \begin{uncoverenv}<3->
+    \begin{block}{Regroupement avec \textcolor{yellow}{\tt begin ... end}}
+        {\small \textcolor{BrickRed}{\small \danger\;} {\tt ;} est moins prioritaire que {\tt if ... then ...} : pour grouper des expressions dans un {\tt if} ou un {\tt match}, utiliser \kw{begin ... end} (ou {\tt (...)}).}
+        \begin{OCaml*}{fontsize=\footnotesize}
+(* PIEGE : b := 1 s'execute MEME si x <= 0 ! *)
+if x > 0 then a := 1; b := 1
+(* CORRECT : les deux affectations sont dans le then *)
+if x > 0 then begin
+  a := 1; b := 1
+end
+        \end{OCaml*}
+    \end{block}
+    \end{uncoverenv}
+\end{frame}
+
+\makess{Boucles}
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+	\begin{block}{Boucle  {\tt for}}
+    Il y a deux versions :
+    \begin{itemize}
+    \item<1-> Indice croissant :
+    \begin{OCaml*}{fontsize=\small}
+for indice = debut to fin do
+    expression
+done
+    \end{OCaml*}
+    \item<2-> Indice décroissant :
+    \begin{OCaml*}{fontsize=\small}
+for indice = debut downto fin do
+    expression
+done
+    \end{OCaml*}
+    \end{itemize}
+    \onslide<3->{\textcolor{BrickRed}{\small \danger\;} Attention :}
+    \begin{itemize}
+        \item<4-> {\tt expression} est de type \kw{unit} (ex : affectation, affichage, ...)
+        \item<5-> Les \textcolor{blue}{deux} bornes de la boucle sont incluses
+        \item<6-> Pas de \kw{break} ou de \kw{continue} et {\tt indice} ne peut pas être modifié dans la boucle
+    \end{itemize} 
+    \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+	\begin{exampleblock}{Exemple de boucle {\tt for}}
+        \begin{itemize}
+        \item<1-> Écrire une fonction {\tt harmonique\_asc} qui prend en argument un entier {\tt n} et calcule la somme des inverses des entiers non nuls jusqu'à {\tt n} de façon ascendante.
+        \item<2-> Même question de façon descendante avec la fonction {\tt harmonique\_desc}.
+        \item<3-> Que penser de l'écart observé entre les deux valeurs pour {\tt n} assez grand ?
+        \end{itemize}
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+	\begin{block}{Boucle  {\tt while}}
+    \begin{OCaml*}{fontsize=\small}
+while condition do
+    expression
+done
+    \end{OCaml*}
+    \onslide<3->{\textcolor{BrickRed}{\small \danger\;} Attention :}
+    \begin{itemize}
+        \item<4-> {\tt expression} est de type \kw{unit} (ex : affectation, affichage, ...)
+        \item<5-> {\tt condition} est de type {\tt bool}
+        \item<6-> Pas de \kw{break}
+    \end{itemize} 
+    \end{block}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+    \begin{exampleblock}{Exemple}
+        \begin{itemize}
+            \item<1-> Écrire une fonction permettant de calculer la somme des $n$ premiers entiers à l'aide d'une boucle {\tt while}.
+            \item<2-> Écrire une fonction {\tt log2} qui prend en argument un entier $n \ge 1$ et renvoie l'entier $k$ tel que $2^{k-1} < n \le 2^k$.
+        \end{itemize}
+    \end{exampleblock}
+\end{frame}
+
+
+\makess{Tableaux}
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{block}{Syntaxe}
+    Les tableaux en OCaml sont, comme en C, une structure mutable dont les éléments sont rangés de façon contiguë en mémoire (accès en $\mathcal{O}(1)$). Contrairement au C, OCaml connaît la longueur du tableau et vérifie les bornes à l'exécution.
+    \begin{itemize}
+        \item<1-> Les tableaux sont notés entre \kw{[|} et \kw{|]}\\
+        \onslide<2->{\mintinline{ocaml}{let ex = [|2; 7; 9; 14|]}}
+        \item<3-> L'accès à un élément se fait avec la notation \kw{tab.(i)}\\
+        \onslide<4->{\mintinline{ocaml}{print_int ex.(1)} affiche 7}
+        \item<5-> La structure est mutable, attention l'affectation se fait avec \kw{<-} (sans {\tt let})\\
+        \onslide<6->{\mintinline{ocaml}{ex.(1) <- 13} : le contenu du tableau est maintenant \mintinline{ocaml}{[|2; 13; 9; 14|]}}
+    \end{itemize}
+\end{block}
+\end{frame}
+
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{block}{Fonctions du module {\tt Array}}
+    \begin{itemize}
+        \item<1-> \mintinline{ocaml}{Array.make n v} : crée un tableau de taille {\tt n} initialisé à la valeur {\tt v}.
+        \item<2-> \mintinline{ocaml}{Array.init n f} : crée le tableau \mintinline{ocaml}{[|f 0; f 1; ...; f (n - 1)|]}.
+        \item<3-> \mintinline{ocaml}{Array.make_matrix n p v} : crée une matrice de {\tt n} lignes et {\tt p} colonnes initialisée à {\tt v}.
+        \item<4-> \mintinline{ocaml}{Array.length} : nombre d'éléments du tableau (en $\mathcal{O}(1)$) ; \mintinline{ocaml}{Array.copy} : renvoie une copie du tableau.
+        \item<5-> \mintinline{ocaml}{Array.of_list} et \mintinline{ocaml}{Array.to_list} : conversions depuis ou vers une liste.
+        \item<6-> \mintinline{ocaml}{Array.mem}, \mintinline{ocaml}{Array.exists}, \mintinline{ocaml}{Array.for_all}, \mintinline{ocaml}{Array.map}, \mintinline{ocaml}{Array.iter}, \mintinline{ocaml}{Array.fold_left} : équivalents des fonctions de même nom sur les listes.
+    \end{itemize}
+    \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{alertblock}{Aliasing et piège de la création de matrices}
+        {\small
+        \begin{itemize}
+            \item<1-> Quand \kw{tab} est un tableau, \mintinline{ocaml}{let new_tab = tab} partage la \textit{même} zone mémoire : modifier l'un modifie l'autre.
+            \item<2-> \textcolor{BrickRed}{\small \danger\;} \textbf{Piège matrices :} \mintinline{ocaml}{let m = Array.make 3 (Array.make 4 0)} évalue \textit{une seule fois} \mintinline{ocaml}{Array.make 4 0} et place $3$ références vers la \textbf{même ligne} !
+        \end{itemize}}
+        \onslide<3->{
+        \begin{center}
+            {\footnotesize
+            \begin{tabular}{ccc}
+                {\tt m} &
+                \begin{tabular}{|c|} \hline \rnode{l0}{\phantom{x}} \\ \hline \rnode{l1}{\phantom{x}} \\ \hline \rnode{l2}{\phantom{x}} \\ \hline \end{tabular}
+                & \hspace{1.4cm}
+                \rnode{row}{\begin{tabular}{|c|c|c|c|} \hline \textcolor{BrickRed}{1} & 0 & 0 & 0 \\ \hline \end{tabular}}
+            \end{tabular}}
+            \ncline[linecolor=BrickRed]{*->}{l0}{row}
+            \ncline[linecolor=BrickRed]{*->}{l1}{row}
+            \ncline[linecolor=BrickRed]{*->}{l2}{row}
+        \end{center}
+        \vspace{0.15cm}
+        {\footnotesize Modifier {\tt m.(0).(0) <- 1} modifie aussi {\tt m.(1).(0)} et {\tt m.(2).(0)} !}
+        }
+    \end{alertblock}
+    \begin{uncoverenv}<4->
+    \begin{block}{Bonnes méthodes pour créer une matrice $n \times p$}
+        \begin{OCaml*}{fontsize=\footnotesize}
+let m1 = Array.make_matrix 3 4 0
+let m2 = Array.init 3 (fun _ -> Array.make 4 0)
+        \end{OCaml*}
+    \end{block}
+    \end{uncoverenv}
+\end{frame}
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{block}{Copie superficielle ({\tt Array.copy}) et copie profonde}
+        \begin{itemize}
+            \item<1-> Pour un tableau 1D (ex. {\tt int array}), \mintinline{ocaml}{let t2 = Array.copy t1} crée une copie indépendante.
+            \item<2-> \textcolor{BrickRed}{\small \danger\;} Pour une matrice ({\tt int array array}), \mintinline{ocaml}{Array.copy} réalise une \textcolor{blue}{copie superficielle} : le tableau des lignes est dupliqué, mais chaque ligne reste partagée en mémoire !
+            \item<3-> Pour effectuer une \textcolor{blue}{copie profonde} d'une matrice {\tt m} :
+                \begin{OCaml*}{fontsize=\footnotesize}
+let m_copie = Array.map Array.copy m
+(* ou : Array.init (Array.length m) (fun i -> Array.copy m.(i)) *)
+                \end{OCaml*}
+        \end{itemize}
+    \end{block}
+    \onslide<4->{
+    \begin{alertblock}{Égalité structurelle ({\tt =}) vs égalité physique ({\tt ==})}
+        {\small
+        \begin{itemize}
+            \item \kw{=} compare les \textcolor{blue}{valeurs} : \mintinline{ocaml}{[|1; 2|] = [|1; 2|]} vaut {\tt true}.
+            \item \kw{==} compare les \textcolor{blue}{adresses mémoire} : \mintinline{ocaml}{[|1; 2|] == [|1; 2|]} vaut {\tt false}.
+            \item \textcolor{BrickRed}{\small \danger\;} Ne pas confondre avec le C ou Python : en OCaml, on utilise presque toujours \kw{=} (et \kw{<>} pour la différence).
+        \end{itemize}}
+    \end{alertblock}}
+\end{frame}
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{exampleblock}{Exemples}
+    \begin{itemize}
+        \item<1-> Créer le tableau contenant les doubles des 100 premiers entiers.
+        \item<2-> Écrire la fonction {\tt affiche} permettant d'afficher les éléments d'un tableau d'entiers. On utilisera une boucle \kw{for} et \mintinline{ocaml}{Array.length}.
+        \item<3-> Écrire une fonction permettant de trouver le minimum des éléments d'un tableau non vide.
+    \end{itemize}
+    \end{exampleblock}
+\end{frame}
+
+\makess{Entrées-Sorties}
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{block}{Fonction d'affichage}
+    \begin{itemize}
+        \item<1-> Les fonctions permettant d'afficher les valeurs de type de base \kw{print\_int}, \kw{print\_float}, \dots
+        \item<2-> La fonction \kw{printf} du module {\tt Printf} permettant d'afficher, à la façon du C, des données. Les spécificateurs de format sont :
+        \begin{itemize}
+            \item<2-> \kw{\%d} : un entier
+            \item<2-> \kw{\%s} : une chaîne de caractères
+            \item<2-> \kw{\%f} : un flottant
+            \item<2-> \kw{\%b} : un booléen
+            \item<2-> \kw{\%c} : un caractère
+        \end{itemize}
+        Par exemple : \\ \mintinline{ocaml}{Printf.printf "Date de naissance : le %d %s %d" jour mois annee}
+    \end{itemize}
+\end{block}
+\end{frame}
+
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{block}{Fonction de saisie}
+        Plusieurs fonctions permettent de récupérer des informations entrées au clavier :
+    \begin{itemize}
+        \item<1-> La fonction \kw{read\_line} de type {\tt unit -> string} attend la saisie d'une chaîne de caractères au clavier (suivie d'un retour chariot) puis renvoie cette chaîne (sans le retour chariot final).
+        \item<2-> Des fonctions similaires existent qui tentent directement la conversion dans le type attendu comme \kw{read\_int} pour lire un entier (ou \kw{read\_float} pour un flottant). Une exception est levée si cette conversion échoue.
+    \end{itemize}
+\end{block}
+\onslide<3->{
+\begin{exampleblock}{Exemple}
+    \inputpartOCaml{hello.ml}{}{\small}{1}{5}
+\end{exampleblock}}
+\end{frame}
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{block}{Lecture et écriture dans un fichier}
+        Les accès vers les fichiers sont traités comme des canaux (\kw{in\_channel} pour un canal de lecture et \kw{out\_channel} pour un canal de sortie). Pour lire/écrire dans un fichier, on retrouve les trois étapes habituelles :
+    \begin{itemize}
+        \item<1-> L'ouverture du fichier avec {\tt open\_in} (de type {\tt string -> in\_channel}) en lecture et {\tt open\_out} (de type {\tt string -> out\_channel}) en écriture.
+        \item<2-> La fonction {\tt input\_line} de type {\tt in\_channel -> string} permet de lire une ligne du fichier (sans le retour chariot final) et {\tt output\_string} de type {\tt out\_channel -> string -> unit} permet d'écrire dans un canal de sortie.
+        {\small \textcolor{BrickRed}{\danger}\;} Dans le cas d'une lecture, l'exception {\tt End\_of\_file} est levée lorsque la fin de fichier est atteinte.
+        \item<3-> Les fonctions {\tt close\_in} et {\tt close\_out} permettent de fermer un fichier (respectivement d'entrée ou de sortie). 
+    \end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{exampleblock}{Compte le nombre de lignes dans un fichier}
+    Le programme suivant demande le nom d'un fichier puis affiche son nombre de lignes dans le terminal.
+    \inputpartOCaml{compte.ml}{}{\small}{1}{14}
+    \end{exampleblock}
+\end{frame}
+
+
+\makess{Arguments en ligne de commande}
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{block}{Module \textcolor{yellow}{\tt Sys}}
+    \onslide<1->{À la façon de ce qui a été vu en C, on peut passer des arguments en ligne de commande à un programme. Les arguments présents sur la ligne de commande sont rangés dans le tableau \kw{Sys.argv}. \\
+    \textcolor{BrickRed}{\small \danger}\; Comme en C, le premier élément du tableau (donc celui d'indice 0) contient le nom de l'exécutable.}
+    \onslide<2->{Par exemple, si on compile le programme suivant sous le nom {\tt arg.exe} :
+    \inputpartOCaml{arg.ml}{}{\small}{1}{2}}
+    \onslide<3->{Alors, {\tt ./arg.exe blabla} affichera :\\
+    {\tt Nombre d'arguments : 2}\\
+    {\tt Premier argument : ./arg.exe}\\
+    }
+\end{block}
+\end{frame}
+
+\makess{Récupération d'erreurs}
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{block}{Déclarer et lever une exception}
+        {\small
+        \begin{itemize}
+            \item<1-> Erreur irrattrapable (précondition violée) : \mintinline{ocaml}{failwith "msg"} (lève {\tt Failure "msg"}).
+            \item<2-> Lever une exception quelconque : mot-clé \kw{raise} (ex. \mintinline{ocaml}{raise Exit}, \mintinline{ocaml}{raise Not_found}).
+            \item<3-> Déclarer ses propres exceptions (avec ou sans valeur associée) :
+                \begin{OCaml*}{fontsize=\footnotesize}
+exception Trouve
+exception Indice_trouve of int
+                \end{OCaml*}
+        \end{itemize}}
+    \end{block}
+    \onslide<4->{
+    \begin{block}{Exceptions standards usuelles}
+        {\footnotesize
+        \renewcommand{\arraystretch}{1.12}
+        \begin{tabularx}{\textwidth}{|>{\tt}l|X|}
+            \hline
+            Division\_by\_zero & Division entière ou modulo par $0$ \\
+            \hline
+            Invalid\_argument "..." & Accès hors bornes ({\tt "index out of bounds"}) \\
+            \hline
+            Failure "..." & Levée par {\tt failwith}, {\tt int\_of\_string}, etc. \\
+            \hline
+            End\_of\_file & Fin de fichier atteinte lors d'un {\tt input\_line} \\
+            \hline
+            Not\_found / Exit & Recherche infructueuse / sortie anticipée \\
+            \hline
+        \end{tabularx}}
+    \end{block}}
+\end{frame}
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{block}{Bloc {\tt try-with}}
+    \onslide<1->{Les \textcolor{blue}{exceptions} sont un mécanisme de récupération et de gestion des erreurs pouvant se produire lors de l'exécution d'un programme. Un exemple a déjà été vu dans le programme permettant de compter les lignes d'un fichier. Le mécanisme de gestion est toujours de la forme :\\}
+    \onslide<2->{
+    \kw{try} {\tt <expr>} \\
+    \kw{with} \\
+    {\tt | <motif1> -> <expr1>} \\
+    {\tt \dots}\\
+    {\tt | <motifn> -> <exprn>} \\
+    }
+    \onslide<3-> Ce mécanisme permet notamment de quitter les boucles {\tt for} avant leur terme (par exemple si on cherche un élément dans un tableau).
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+\begin{exampleblock}{Exemple}
+    On peut éventuellement choisir de poursuivre l'exécution d'un programme lors d'une division par zéro :
+    \onslide<2->{\inputpartOCaml{divzero.ml}{}{\small}{1}{5}}
+    \onslide<3->{Ici on choisit de renvoyer le plus grand entier représentable (ce qui n'est pas forcément un choix judicieux !)}
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{\Ctitle}{\stitle}
+    \begin{exampleblock}{Exemple}
+        Fonction qui renvoie {\tt true} si {\tt elt} est présent dans le tableau {\tt tab}. On utilise les exceptions pour terminer la boucle dès que l'élément est trouvé.
+        \inputpartOCaml{\SPATH/est_dans.ml}{}{}{1}{8}
+    \end{exampleblock}
+\end{frame}
+
+\makess{Impératif ou fonctionnel en OCaml ?}
+\begin{frame}{\Ctitle}{\stitle}
+    \begin{alertblock}{Utiliser les traits impératifs à bon escient}
+        OCaml autorise les deux paradigmes, mais le programme rappelle que \textit{les références doivent être utilisées à bon escient} : inutile de traduire systématiquement du C en OCaml !
+    \end{alertblock}
+    \onslide<2->{
+    \begin{block}{Quel paradigme choisir ?}
+        \renewcommand{\arraystretch}{1.25}
+        {\small
+        \begin{tabularx}{\textwidth}{|X|X|}
+            \hline
+            \textcolor{blue}{\textbf{Style fonctionnel (immuable)}} & \textcolor{OliveGreen}{\textbf{Style impératif (mutable)}} \\
+            \hline
+            Listes ({\tt 'a list}), arbres, types sommes & Tableaux ({\tt 'a array}) et matrices (accès en $\mathcal{O}(1)$) \\
+            \hline
+            Définitions et algorithmes récursifs & Tris en place, programmation dynamique ascendante \\
+            \hline
+            Code concis, sans effets de bord cachés, preuves par induction naturelles & Parcours de graphes (tableau {\tt visite}), piles/files mutables, entrées-sorties \\
+            \hline
+        \end{tabularx}}
+    \end{block}}
+\end{frame}
+
+\end{document}

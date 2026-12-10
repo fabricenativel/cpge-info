@@ -1,0 +1,257 @@
+\PassOptionsToPackage{dvipsnames,table}{xcolor}
+\documentclass[10pt]{beamer}
+\usepackage{Cours}
+
+\title{Révisions de synthèse -- Séance 1/2}
+\subtitle{Bases de Python, listes, modules et fichiers (C0 à C3)}
+\author{F. {\sc Nativel}}
+\institute{Lycée Leconte de Lisle -- PCSI}
+\date{Décembre 2026}
+
+\begin{document}
+
+\input{\detokenize{/home/fenarius/Travail/Cours/cpge-info/latex/MacrosCours.tex}}
+
+\newcommand{\Ctitle}{\fbox{\textcolor{yellow}{\textbf{S1}}}~Révisions PCSI -- C0 à C3}
+
+% Slide titre
+\begin{frame}
+	\titlepage
+\end{frame}
+
+% Slide plan de la séance
+\begin{frame}{\Ctitle}{\textcolor{yellow}{\textbf{Programme de la séance (1 h)}}}
+	\begin{block}{Objectifs -- Préparation au DS de synthèse}
+		\begin{enumerate}
+			\item \textbf{Échauffement :} types, opérateurs, expressions booléennes et boucles {\tt range} \hfill \textcolor{gray}{\small ($\approx 12$ min)}
+			\item \textbf{Listes :} indexation, tranches, méthodes, mutabilité et compréhensions \hfill \textcolor{gray}{\small ($\approx 18$ min)}
+			\item \textbf{Modules :} importation et utilisation d'une fonction d'après sa \textit{docstring} \hfill \textcolor{gray}{\small ($\approx 10$ min)}
+			\item \textbf{Fichiers texte :} lecture, conversion et écriture \hfill \textcolor{gray}{\small ($\approx 20$ min)}
+		\end{enumerate}
+	\end{block}
+	\begin{alertblock}{Fonctionnement}
+		Questions courtes et progressives à chercher \textit{sur papier} (sans ordinateur), suivies d'une correction collective immédiate.
+	\end{alertblock}
+\end{frame}
+
+% ==============================================================================
+% SECTION 1 : TYPES, OPERATEURS ET RANGE
+% ==============================================================================
+\makess{Types, opérateurs et boucles}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 1 -- QCM flash : opérateurs et comparaisons}
+		Choisir la (ou les) bonne(s) syntaxe(s) Python pour chaque opération :
+		\begin{enumerate}
+			\item Quotient entier $\lfloor n / 2 \rfloor$ : \quad (A) {\tt n / 2} \quad (B) {\tt n // 2} \quad (C) {\tt n \% 2} \\
+				\onslide<2->{\textcolor{OliveGreen}{\textbf{Réponse : (B)} {\tt n // 2} ({\tt /} renvoie un {\tt float}, {\tt \%} renvoie le reste).}}
+			\item Puissance $x^n$ : \quad (A) {\tt x\^{}n} \quad (B) {\tt x ** n} \quad (C) {\tt x * x * n} \\
+				\onslide<3->{\textcolor{OliveGreen}{\textbf{Réponse : (B)} {\tt x ** n}.}}
+			\item Différent ($x \neq y$) : \quad (A) {\tt x =! y} \quad (B) {\tt x <> y} \quad (C) {\tt x != y} \\
+				\onslide<4->{\textcolor{OliveGreen}{\textbf{Réponse : (C)} {\tt x != y}.}}
+			\item Tester si {\tt x} vaut $3$ : \quad (A) {\tt if x = 3:} \quad (B) {\tt if x == 3:} \\
+				\onslide<5->{\textcolor{OliveGreen}{\textbf{Réponse : (B)} {\tt ==} teste l'égalité, {\tt =} est l'affectation.}}
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 2 -- Type et valeur d'expressions Python}
+		Déterminer le \textit{type} et la \textit{valeur} de chaque expression :\\[0.15cm]
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabularx}{\textwidth}{|>{\tt}X|>{\tt}l|>{\tt}l|}
+			\hline
+			\textrm{\textbf{Expression}} & \textrm{\textbf{Type}} & \textrm{\textbf{Valeur}} \hspace{1.4cm} \\
+			\hline
+			23 // 4 & \uncover<2->{\textcolor{OliveGreen}{int}} & \uncover<2->{\textcolor{OliveGreen}{5}} \\
+			\hline
+			23 / 4 & \uncover<3->{\textcolor{OliveGreen}{float}} & \uncover<3->{\textcolor{OliveGreen}{5.75}} \\
+			\hline
+			23 \% 4 & \uncover<4->{\textcolor{OliveGreen}{int}} & \uncover<4->{\textcolor{OliveGreen}{3}} \\
+			\hline
+			"ab" * 3 & \uncover<5->{\textcolor{OliveGreen}{str}} & \uncover<5->{\textcolor{OliveGreen}{"ababab"}} \\
+			\hline
+			"python"[1:4] & \uncover<6->{\textcolor{OliveGreen}{str}} & \uncover<6->{\textcolor{OliveGreen}{"yth"}} \\
+			\hline
+			7 \% 2 == 1 and 3 > 5 & \uncover<7->{\textcolor{OliveGreen}{bool}} & \uncover<7->{\textcolor{OliveGreen}{False}} \\
+			\hline
+		\end{tabularx}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 3 -- Expressions booléennes et boucles {\tt range}}
+		\begin{enumerate}
+			\item Écrire en Python une expression booléenne traduisant :
+				\begin{itemize}
+					\item (a) l'entier {\tt n} est un multiple de $4$ ;
+					\item (b) le réel {\tt x} appartient à l'intervalle $[-10, 10]$ ;
+					\item (c) l'entier {\tt a} est non nul et strictement inférieur à {\tt b}.
+				\end{itemize}
+				\onslide<2->{\textcolor{OliveGreen}{(a) {\tt n \% 4 == 0} \quad (b) {\tt -10 <= x <= 10} \quad (c) {\tt a != 0 and a < b}}}
+			\item Donner la suite exacte des valeurs prises par {\tt i} dans :
+				\begin{itemize}
+					\item {\tt for i in range(4):} \onslide<3->{\textcolor{OliveGreen}{$\longrightarrow$ {\tt 0, 1, 2, 3}}}
+					\item {\tt for i in range(3, 12, 3):} \onslide<4->{\textcolor{OliveGreen}{$\longrightarrow$ {\tt 3, 6, 9} \textit{(borne 12 exclue)}}}
+					\item {\tt for i in range(8, 1, -2):} \onslide<5->{\textcolor{OliveGreen}{$\longrightarrow$ {\tt 8, 6, 4, 2}}}
+				\end{itemize}
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+% ==============================================================================
+% SECTION 2 : LISTES, TRANCHES ET MUTABILITE
+% ==============================================================================
+\makess{Listes, tranches et mutabilité}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 4 -- Manipulation d'une liste}
+		On définit \mintinline{python}{L = [10, 20, 30, 40, 50]}.
+		\begin{enumerate}
+			\item Que valent {\tt L[-1]} et {\tt L[1:4]} ?\\
+				\onslide<2->{\textcolor{OliveGreen}{{\tt L[-1]} vaut {\tt 50} (dernier élément) ; {\tt L[1:4]} vaut {\tt [20, 30, 40]} (indice $4$ exclu).}}
+			\item Que provoque {\tt L[len(L)]} ? Donner le nom exact de l'erreur.\\
+				\onslide<3->{\textcolor{OliveGreen}{Les indices vont de $0$ à $4$ : {\tt L[5]} lève une {\tt IndexError}.}}
+			\item On exécute {\tt x = L.pop()} puis {\tt L.append(x // 2)}. Que valent {\tt x} et {\tt L} ?\\
+				\onslide<4->{\textcolor{OliveGreen}{{\tt pop()} retire et renvoie le dernier élément : {\tt x = 50}, puis {\tt L = [10, 20, 30, 40, 25]}.}}
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 5 -- Piège classique : mutabilité et copie}
+		On exécute successivement :
+		\begin{center}
+			{\tt a = [1, 2, 3]} \quad ; \quad {\tt b = a} \quad ; \quad {\tt b[1] = 99} \quad ; \quad {\tt c = a.copy()} \quad ; \quad {\tt c[0] = -1}
+		\end{center}
+		\begin{enumerate}
+			\item Que contient la liste {\tt a} à la fin de l'exécution ?\\
+				\onslide<2->{\textcolor{OliveGreen}{{\tt a} vaut {\tt [1, 99, 3]}.}}
+			\item Expliquer pourquoi {\tt b[1] = 99} modifie {\tt a}, mais pas {\tt c[0] = -1}.\\
+				\onslide<3->{\textcolor{OliveGreen}{Les listes sont \textit{mutables} : {\tt b = a} ne crée pas une nouvelle liste, {\tt a} et {\tt b} désignent le même objet en mémoire. En revanche, {\tt a.copy()} (ou {\tt a[:]}) crée une copie indépendante.}}
+		\end{enumerate}
+	\end{exampleblock}
+	\onslide<4->{
+		\begin{alertblock}{\danger \; Réflexe}
+			Ne jamais écrire {\tt copie = L} pour dupliquer une liste : utiliser {\tt L.copy()} ou {\tt L[:]}.
+		\end{alertblock}
+	}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 6 -- Création et parcours de listes}
+		\begin{enumerate}
+			\item Écrire \textit{en une seule ligne} une instruction créant :
+				\begin{itemize}
+					\item {\tt l1} : les cubes des entiers de $1$ à $10$ inclus ($1, 8, \dots, 1000$) ;\\
+						\onslide<2->{\textcolor{OliveGreen}{{\tt l1 = [k ** 3 for k in range(1, 11)]}}}
+					\item {\tt l2} : les entiers pairs de $0$ à $20$ inclus ;\\
+						\onslide<3->{\textcolor{OliveGreen}{{\tt l2 = [2 * k for k in range(11)]} \textit{(ou {\tt [k for k in range(0, 21, 2)]})}}}
+					\item {\tt l3} : une liste contenant $12$ fois l'entier $0$.\\
+						\onslide<4->{\textcolor{OliveGreen}{{\tt l3 = [0] * 12}}}
+				\end{itemize}
+			\item Parmi ces boucles, lesquelles affichent \textit{tous} les éléments de {\tt L} ?
+				\begin{itemize}
+					\item (A) {\tt for x in L: print(x)}
+					\item (B) {\tt for i in range(len(L) - 1): print(L[i])}
+					\item (C) {\tt for i in range(len(L)): print(L[i])}
+				\end{itemize}
+				\onslide<5->{\textcolor{OliveGreen}{\textbf{Réponses : (A)} (parcours par valeurs) et \textbf{(C)} (parcours par indices). (B) oublie le dernier élément !}}
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+% ==============================================================================
+% SECTION 3 : MODULES ET DOCSTRING
+% ==============================================================================
+\makess{Importation et utilisation d'un module}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 7 -- QCM : importer une fonction}
+		La fonction {\tt sqrt} appartient au module {\tt math}. Quelles instructions sont valides en Python ?
+		\begin{itemize}
+			\item (A) {\tt from math import sqrt} \qquad (B) {\tt import sqrt from math}
+			\item (C) {\tt import math} \qquad\qquad\qquad (D) {\tt from sqrt import math}
+		\end{itemize}
+		\onslide<2->{\textcolor{OliveGreen}{\textbf{Réponses : (A) et (C).} Avec (A), on appelle {\tt sqrt(9)} ; avec (C), on appelle {\tt math.sqrt(9)}.}}\\[0.2cm]
+		Écrire l'instruction pour importer \textit{uniquement} {\tt choice} depuis le module {\tt random}.\\
+		\onslide<3->{\textcolor{OliveGreen}{{\tt from random import choice}}}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{block}{\livre \; Documentation de {\tt choice} (module {\tt random})}
+		{\tt choice(seq)} : \textit{renvoie un élément choisi au hasard dans la séquence non vide {\tt seq} (liste ou chaîne de caractères).}
+	\end{block}
+	\begin{exampleblock}{Question 8 -- Utiliser une fonction d'après sa \textit{docstring}}
+		\begin{enumerate}
+			\item Écrire une expression utilisant {\tt choice} qui simule le lancer d'une pièce équilibrée (renvoyant {\tt "Pile"} ou {\tt "Face"}).\\
+				\onslide<2->{\textcolor{OliveGreen}{{\tt choice(["Pile", "Face"])}}}
+			\item Écrire en une seule ligne (par compréhension) une instruction créant une liste {\tt tirages} de $30$ lancers indépendants d'une pièce.\\
+				\onslide<3->{\textcolor{OliveGreen}{{\tt tirages = [choice(["Pile", "Face"]) for k in range(30)]}}}
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+% ==============================================================================
+% SECTION 4 : FICHIERS TEXTE
+% ==============================================================================
+\makess{Manipulation de fichiers texte}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{block}{\livre \; Documentation utile (rappelée au DS)}
+		\begin{itemize}
+			\item {\tt open(nom, mode)} : ouvre {\tt nom} ({\tt "r"} lecture, {\tt "w"} écriture en créant/écrasant, {\tt "a"} ajout en fin).
+			\item {\tt f.readlines()} : renvoie la liste des lignes de {\tt f} (chaînes terminées par {\tt "\textbackslash n"}).
+			\item {\tt f.write(s)} : écrit la chaîne {\tt s} dans {\tt f} (sans saut de ligne automatique).
+			\item {\tt f.close()} : ferme le fichier {\tt f}.
+			\item {\tt s.strip()} : retire les espaces et {\tt "\textbackslash n"} en début et en fin de {\tt s}.
+		\end{itemize}
+	\end{block}
+	\begin{exampleblock}{Question 9 -- Lecture d'un fichier d'entiers}
+		Un fichier texte contient un entier par ligne (ex. {\tt 12}, {\tt -5}, {\tt 8}). Écrire une fonction {\tt somme\_fichier(nom: str) -> int} qui lit ce fichier et renvoie la somme des entiers qu'il contient.
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Correction -- Question 9}
+		\inputpartPython{seance1.py}{}{\small}{9}{16}
+		\begin{itemize}
+			\item<2-> \textcolor{OliveGreen}{Ne pas oublier de convertir chaque ligne en entier avec {\tt int(...)} (les lignes lues sont de type {\tt str}) !}
+			\item<3-> \textcolor{OliveGreen}{Penser à fermer le fichier avec {\tt f.close()}.}
+		\end{itemize}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 10 -- Écriture dans un fichier}
+		\begin{enumerate}
+			\item Écrire une fonction {\tt ecrire\_lignes(nom: str, lignes: list) -> None} qui crée le fichier {\tt nom}, y écrit chaque chaîne de {\tt lignes} sur une ligne distincte, puis ferme le fichier.
+			\item Quelle différence observe-t-on si le fichier {\tt nom} existe déjà, selon que l'on ouvre en mode {\tt "w"} ou en mode {\tt "a"} ?
+		\end{enumerate}
+	\end{exampleblock}
+	\onslide<2->{
+		\begin{block}{Correction}
+			\inputpartPython{seance1.py}{}{\small}{20}{24}
+			\vspace{0.15cm}
+			\textcolor{OliveGreen}{En mode {\tt "w"}, l'ancien contenu est \textit{écrasé} ; en mode {\tt "a"}, les nouvelles lignes sont \textit{ajoutées à la fin}.}
+		\end{block}
+	}
+\end{frame}
+
+% ==============================================================================
+% BILAN SEANCE 1
+% ==============================================================================
+\begin{frame}{\Ctitle}{\textcolor{yellow}{\textbf{Bilan -- 5 réflexes pour le DS}}}
+	\begin{alertblock}{Points de vigilance (C0 à C3)}
+		\begin{enumerate}
+			\item \textbf{Opérateurs :} distinguer {\tt /} ({\tt float}), {\tt //} (quotient entier) et {\tt \%} (reste) ; {\tt ==} vs {\tt =}.
+			\item \textbf{Bornes exclues :} dans {\tt range(a, b)} et dans les tranches {\tt L[a:b]}, l'indice {\tt b} est exclu.
+			\item \textbf{Mutabilité :} {\tt b = a} partage la même liste ; utiliser {\tt a.copy()} pour copier.
+			\item \textbf{Imports :} {\tt from module import fonction} puis lire attentivement la \textit{docstring} fournie.
+			\item \textbf{Fichiers :} lire renvoie des {\tt str} (penser à {\tt strip()}, {\tt int()}/{\tt float()}), écrire exige d'ajouter {\tt "\textbackslash n"}, et toujours fermer avec {\tt f.close()}.
+		\end{enumerate}
+	\end{alertblock}
+\end{frame}
+
+\end{document}

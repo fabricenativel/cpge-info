@@ -1,0 +1,69 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{Act}
+\usepackage{qrcode}
+\usepackage{tikz}
+
+\begin{document}
+\input{\detokenize{/home/fenarius/Travail/Cours/cpge-info/latex/Macros.tex}}
+
+% Entête de la fiche
+\Fiche{Énigmes de programmation}{\textsc{itc}}
+
+\pythonmode
+
+On considère une grille carrée de dimension $n \times n$ dont chaque case contient un nombre entier positif ou nul de grains de sable. On fait évoluer cette grille de la façon suivante afin de simuler l'effondrement d'un tas de sable présent sur une grille : :
+\begin{itemize}
+ \item [\textbullet] tant qu'il existe au moins une case contenant un tas \textit{instable}, c'est-à-dire contenant \textit{au moins $4$ grains}, un éboulement se produit sur cette case : elle perd $4$ grains et cède $1$ grain à chacun de ses $4$ voisins orthogonaux (haut, bas, gauche, droite) ;
+ \item [\textbullet] si un voisin se situe hors des limites de la grille, le grain correspondant sort de la grille et est définitivement perdu.
+\end{itemize}
+Le processus s'arrête lorsque toutes les cases de la grille contiennent au plus $3$ grains (état stable). Une propriété remarquable de ce modèle est que \textit{l'état stable final}  ne dépend pas de l'ordre dans lequel on traite les cases instables, pour cette raison ce modèle de tas de sable est dit \textit{abélien}.
+
+\medskip
+\textbf{Exemple sur une grille $3 \times 3$ avec $16$ grains au centre :} \\
+On représente ci-dessous l'évolution de la grille jusqu'à sa stabilisation (les cases instables, contenant au moins $4$ grains, sont mises en évidence en gras) :
+
+\begin{center}
+\newcommand{\gridsable}[9]{%
+\begin{tikzpicture}[scale=0.62, baseline=(current bounding box.center)]
+  \foreach \val/\x/\y in {#1/0/2, #2/1/2, #3/2/2, #4/0/1, #5/1/1, #6/2/1, #7/0/0, #8/1/0, #9/2/0} {
+    \ifnum\val>3
+      \fill[white] (\x,\y) rectangle ++(1,1);
+      \node[font=\footnotesize\bfseries, text=black] at (\x+0.5,\y+0.5) {\val};
+    \else
+      \ifnum\val=3  (\x,\y) rectangle ++(1,1); \fi
+      \ifnum\val=2  (\x,\y) rectangle ++(1,1); \fi
+      \ifnum\val=1  (\x,\y) rectangle ++(1,1); \fi
+      \ifnum\val=0 \fill[white] (\x,\y) rectangle ++(1,1); \fi
+      \node[font=\footnotesize] at (\x+0.5,\y+0.5) {\val};
+    \fi
+  }
+  \draw[step=1cm, gray!60, thin] (0,0) grid (3,3);
+  \draw[thick] (0,0) rectangle (3,3);
+\end{tikzpicture}%
+}
+\begin{tabular}{ccccccc}
+\gridsable{0}{0}{0}{0}{16}{0}{0}{0}{0} &
+$\xrightarrow{\text{4 éb.}}$ &
+\gridsable{0}{4}{0}{4}{0}{4}{0}{4}{0} &
+$\xrightarrow{\text{4 éb.}}$ &
+\gridsable{2}{0}{2}{0}{4}{0}{2}{0}{2} &
+$\xrightarrow{\text{1 éb.}}$ &
+\gridsable{2}{1}{2}{1}{0}{1}{2}{1}{2} \\
+{\footnotesize État initial} & & {\footnotesize Étape 1} & & {\footnotesize Étape 2} & & {\footnotesize État stable} \\
+\end{tabular}
+\end{center}
+
+\begin{itemize}[leftmargin=1.8cm]
+ \item[\footnotesize Étape 1 :] la case centrale ($16$ grains) s'éboule $4$ fois et distribue $4$ grains à chacun de ses $4$ voisins.
+ \item[\footnotesize Étape 2 :] chacune des $4$ cases à $4$ grains s'éboule (en cédant $1$ grain au centre, $1$ à chacun des deux coins voisins, et $1$ grain perdu hors de la grille).
+ \item[\footnotesize État stable :] le centre, revenu à $4$ grains, s'éboule une dernière fois. Au total, $9$ éboulements ont eu lieu, $4$ grains sont sortis de la grille et l'état final contient $4$ cases à $2$ grains, $4$ cases à $1$ grain et $1$ case vide.
+\end{itemize}
+
+\vspace{0.2cm}
+\begin{tcolorbox}[left=0cm,title=\textbf{\faQuestion{} Tas de sable abélien},colbacktitle=cfond]
+    On dépose $10\,000$ grains de sable sur la case centrale d'une grille initialement vide de dimension $51 \times 51$. Une fois le tas stabilisé 
+        combien de cases contiennent exactement $3$ grains de sable ?
+\end{tcolorbox}
+
+\end{document}
