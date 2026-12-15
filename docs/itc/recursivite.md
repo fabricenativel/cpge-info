@@ -6,6 +6,9 @@
 
 {{ affiche_cours(num) }}
 
+* [Révisions des chapitres *C0* à *C3*](https://fabricenativel.github.io/cpge-info/pcsi/Revisions_S1/Revisions_S1_Seance1.pdf){target=_blank} 
+
+* [Révisions des chapitres *C4* à *C6*](https://fabricenativel.github.io/cpge-info/pcsi/Revisions_S1/Revisions_S1_Seance2.pdf){target=_blank} 
 
 ## Exemple introductif
 
