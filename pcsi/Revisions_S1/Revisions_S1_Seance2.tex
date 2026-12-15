@@ -1,0 +1,242 @@
+\PassOptionsToPackage{dvipsnames,table}{xcolor}
+\documentclass[10pt]{beamer}
+\usepackage{Cours}
+
+\title{Révisions de synthèse -- Séance 2/2}
+\subtitle{Discipline, récursivité et dictionnaires (C4 à C6)}
+\author{F. {\sc Nativel}}
+\institute{Lycée Leconte de Lisle -- PCSI}
+\date{Décembre 2026}
+
+\begin{document}
+
+\input{\detokenize{/home/fenarius/Travail/Cours/cpge-info/latex/MacrosCours.tex}}
+
+\newcommand{\Ctitle}{\fbox{\textcolor{yellow}{\textbf{S2}}}~Révisions PCSI -- C4 à C6}
+
+% Slide titre
+\begin{frame}
+	\titlepage
+\end{frame}
+
+% Slide plan de la séance
+\begin{frame}{\Ctitle}{\textcolor{yellow}{\textbf{Programme de la séance (1 h)}}}
+	\begin{block}{Objectifs -- Préparation au DS de synthèse}
+		\begin{enumerate}
+			\item \textbf{Échauffement :} dictionnaires, pièges de syntaxe et parcours \hfill \textcolor{gray}{\small ($\approx 12$ min)}
+			\item \textbf{Discipline :} tracer une boucle {\tt while}, spécifier et tester ({\tt assert}) \hfill \textcolor{gray}{\small ($\approx 16$ min)}
+			\item \textbf{Récursivité :} analyser et écrire des fonctions récursives courtes \hfill \textcolor{gray}{\small ($\approx 14$ min)}
+			\item \textbf{Mini-synthèse :} gestion d'un magasin avec des dictionnaires \hfill \textcolor{gray}{\small ($\approx 18$ min)}
+		\end{enumerate}
+	\end{block}
+	\begin{alertblock}{Fonctionnement}
+		Questions courtes et progressives à chercher \textit{sur papier}, suivies d'une correction collective immédiate.
+	\end{alertblock}
+\end{frame}
+
+% ==============================================================================
+% SECTION 1 : DICTIONNAIRES (ECHAUFFEMENT)
+% ==============================================================================
+\makess{Dictionnaires : bases et pièges}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 1 -- QCM flash : dictionnaires}
+		\begin{enumerate}
+			\item Quelle syntaxe crée un dictionnaire associant la clé {\tt "a"} à la valeur {\tt 2} ?\\
+				(A) {\tt \{"a" = 2\}} \quad (B) {\tt \{"a": 2\}} \quad (C) {\tt \{"a", 2\}}\\
+				\onslide<2->{\textcolor{OliveGreen}{\textbf{Réponse : (B)} {\tt \{"a": 2\}}.}}
+			\item Soit {\tt D = \{"a": 2, "b": 1\}}. Que renvoie {\tt 2 in D} ?\\
+				(A) {\tt True} \quad (B) {\tt False} \quad (C) {\tt KeyError}\\
+				\onslide<3->{\textcolor{OliveGreen}{\textbf{Réponse : (B)} {\tt False} : l'opérateur {\tt in} teste uniquement les \textit{clés} !}}
+			\item Quelles boucles affichent {\tt "a"} puis {\tt "b"} ?\\
+				(A) {\tt for x in D: print(x)} \qquad (B) {\tt for x in D.items(): print(x)}\\
+				\onslide<4->{\textcolor{OliveGreen}{\textbf{Réponse : (A)} ({\tt D.items()} parcourt les couples {\tt (cle, valeur)}).}}
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 2 -- Manipulation d'un dictionnaire}
+		On considère \mintinline{python}{tarifs = {"cafe": 1.5, "the": 2.0, "jus": 3.0}}.
+		\begin{enumerate}
+			\item Que renvoient {\tt "jus" in tarifs} et {\tt 2.0 in tarifs} ?\\
+				\onslide<2->{\textcolor{OliveGreen}{{\tt True} puis {\tt False} ({\tt 2.0} est une valeur, pas une clé).}}
+			\item Que se passe-t-il lors de l'évaluation de {\tt tarifs["eau"]} ?\\
+				\onslide<3->{\textcolor{OliveGreen}{La clé {\tt "eau"} n'existe pas : Python lève une {\tt KeyError}.}}
+			\item Écrire les instructions permettant successivement d'ajouter {\tt "chocolat"} au prix {\tt 2.5}, de passer {\tt "cafe"} à {\tt 1.8}, puis de supprimer {\tt "the"}.\\
+				\onslide<4->{\textcolor{OliveGreen}{{\tt tarifs["chocolat"] = 2.5} \; ; \; {\tt tarifs["cafe"] = 1.8} \; ; \; {\tt del tarifs["the"]}}}
+			\item Écrire une boucle affichant chaque boisson suivie de son prix.\\
+				\onslide<5->{\textcolor{OliveGreen}{{\tt for boisson in tarifs: print(boisson, tarifs[boisson])}}}
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+% ==============================================================================
+% SECTION 2 : DISCIPLINE DE PROGRAMMATION
+% ==============================================================================
+\makess{Discipline : trace, spécification et tests}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 3 -- Analyse d'une fonction mystère}
+		\inputpartPython{seance2.py}{}{\small}{2}{8}
+		\begin{enumerate}
+			\item Que produisent {\tt mystere(0)} et {\tt mystere(1)} ?\\
+				\onslide<2->{\textcolor{OliveGreen}{{\tt mystere(0)} lève {\tt AssertionError} ; {\tt mystere(1)} renvoie {\tt 0} (boucle non exécutée).}}
+			\item Compléter le tableau de trace pour l'appel {\tt mystere(25)} :\\[0.1cm]
+				\begin{center}
+					\small
+					\begin{tabular}{|l|>{\tt}c|>{\tt}c|>{\tt}c|>{\tt}c|>{\tt}c|}
+						\hline
+						Étape & Init. & Tour 1 & Tour 2 & Tour 3 & Tour 4 \\
+						\hline
+						{\tt n} & 25 & \uncover<3->{\textcolor{OliveGreen}{12}} & \uncover<4->{\textcolor{OliveGreen}{6}} & \uncover<5->{\textcolor{OliveGreen}{3}} & \uncover<6->{\textcolor{OliveGreen}{1}} \\
+						\hline
+						{\tt k} & 0 & \uncover<3->{\textcolor{OliveGreen}{1}} & \uncover<4->{\textcolor{OliveGreen}{2}} & \uncover<5->{\textcolor{OliveGreen}{3}} & \uncover<6->{\textcolor{OliveGreen}{4}} \\
+						\hline
+					\end{tabular}
+				\end{center}
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 4 -- Spécification et jeu de tests}
+		Pour la fonction {\tt mystere} précédente :
+		\begin{enumerate}
+			\item Proposer une \textit{spécification} complète (rôle, type de l'argument, type du résultat, précondition).
+			\item Proposer un jeu de $3$ tests {\tt assert} pertinents (comprenant au moins un cas limite).
+		\end{enumerate}
+	\end{exampleblock}
+	\onslide<2->{
+		\begin{block}{Correction}
+			\begin{itemize}
+				\item \textcolor{OliveGreen}{\textbf{Spécification :} prend un entier {\tt n} strictement positif (précondition : $n \geqslant 1$) et renvoie un entier égal au nombre de divisions entières par $2$ nécessaires pour atteindre $1$ (soit $\lfloor \log_2 n \rfloor$, le plus grand entier $k$ tel que $2^k \leqslant n$).}
+				\item \textcolor{OliveGreen}{\textbf{Jeu de tests :} {\tt assert mystere(1) == 0} \textit{(cas limite)}, {\tt assert mystere(8) == 3} \textit{(puissance de $2$)}, {\tt assert mystere(25) == 4} \textit{(cas général)}.}
+			\end{itemize}
+		\end{block}
+	}
+\end{frame}
+
+% ==============================================================================
+% SECTION 3 : RECURSIVITE
+% ==============================================================================
+\makess{Récursivité}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 5 -- Lire et tracer une fonction récursive}
+		\inputpartPython{seance2.py}{}{\small}{12}{16}
+		\begin{enumerate}
+			\item Quelle est la \textit{condition d'arrêt} ? Que se passe-t-il si on l'oublie ?\\
+				\onslide<2->{\textcolor{OliveGreen}{{\tt n < 10} (renvoie {\tt 1}). Sans cas de base, les appels ne s'arrêtent jamais ({\tt RecursionError}).}}
+			\item Dérouler les appels successifs pour {\tt nb\_chiffres(508)}.\\
+				\onslide<3->{\textcolor{OliveGreen}{{\tt nb\_chiffres(508)} $\to$ {\tt 1 + nb\_chiffres(50)} $\to$ {\tt 1 + (1 + nb\_chiffres(5))} $\to$ {\tt 1 + 1 + 1 = 3}.}}
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 6 -- Écrire des fonctions récursives courtes}
+		\begin{enumerate}
+			\item Écrire une fonction \textit{récursive} {\tt somme\_carres(n: int) -> int} qui renvoie $0^2 + 1^2 + \dots + n^2$ pour un entier naturel {\tt n}.
+			\item On rappelle la suite de Syracuse : à partir d'un entier $n \geqslant 1$, si $n$ est pair on passe à $n // 2$, sinon à $3n + 1$, jusqu'à atteindre $1$.\\
+				Écrire une fonction \textit{récursive} {\tt etapes\_syracuse(n: int) -> int} renvoyant le nombre d'étapes pour atteindre $1$ (ex. {\tt 4 -> 2 -> 1} donne {\tt 2}).
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Correction -- Question 6}
+		\begin{itemize}
+			\item<1-> \textcolor{OliveGreen}{Somme des carrés (cas de base {\tt n == 0}) :}
+				\inputpartPython{seance2.py}{}{\small}{20}{24}
+			\item<2-> \textcolor{OliveGreen}{Nombre d'étapes de Syracuse (cas de base {\tt n == 1}) :}
+				\inputpartPython{seance2.py}{}{\small}{28}{34}
+		\end{itemize}
+	\end{exampleblock}
+\end{frame}
+
+% ==============================================================================
+% SECTION 4 : MINI-SYNTHESE DICTIONNAIRES
+% ==============================================================================
+\makess{Mini-synthèse : gestion d'un magasin}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{block}{Contexte}
+		Un magasin représente ses prix, sa réserve et un panier client par des dictionnaires :\\
+		{\small
+		{\tt prix = \{"stylo": 1.5, "cahier": 3.0, "regle": 2.0\}}\\
+		{\tt reserve = \{"stylo": 10, "cahier": 4, "regle": 2\}}\\
+		{\tt panier = \{"stylo": 3, "cahier": 2\}}
+		}
+	\end{block}
+	\begin{exampleblock}{Question 7 -- Validation et calcul de montant}
+		\begin{enumerate}
+			\item Écrire {\tt commande\_valide(panier: dict, reserve: dict) -> bool} renvoyant {\tt True} si chaque article du panier est présent dans {\tt reserve} en quantité suffisante, et {\tt False} sinon.
+			\item Écrire {\tt montant\_panier(panier: dict, prix: dict) -> float} renvoyant le montant total d'un panier valide.
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Correction -- Question 7}
+		\begin{itemize}
+			\item<1-> \textcolor{OliveGreen}{Tester {\tt art not in reserve} \textit{avant} {\tt reserve[art]} évite toute {\tt KeyError} !}
+				\inputpartPython{seance2.py}{}{\small}{38}{42}
+			\item<2-> \textcolor{OliveGreen}{Calcul du montant par parcours du panier :}
+				\inputpartPython{seance2.py}{}{\small}{45}{49}
+		\end{itemize}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 8 -- Mise à jour en place d'un dictionnaire}
+		\begin{enumerate}
+			\item Écrire {\tt valider\_achat(panier: dict, reserve: dict) -> None} qui vérifie par {\tt assert} que la commande est valide, retranche les quantités dans {\tt reserve}, et supprime toute clé dont la quantité atteint $0$.
+			\item Pourquoi cette fonction n'a-t-elle pas besoin de {\tt return} pour que {\tt reserve} soit modifiée après l'appel ?
+		\end{enumerate}
+	\end{exampleblock}
+	\onslide<2->{
+		\begin{block}{Correction}
+			\inputpartPython{seance2.py}{}{\footnotesize}{53}{58}
+			\vspace{0.12cm}
+			{\small\textcolor{OliveGreen}{Les dictionnaires sont \textit{mutables} : la fonction modifie directement l'objet en mémoire.}}
+		\end{block}
+	}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Question 9 -- Construire un dictionnaire et une liste}
+		\begin{enumerate}
+			\item Écrire {\tt a\_recommander(reserve: dict, seuil: int) -> dict} renvoyant un nouveau dictionnaire contenant uniquement les articles dont le stock est strictement inférieur à {\tt seuil}, associés à la quantité manquante pour atteindre {\tt seuil}.
+			\item Un dictionnaire {\tt commandes} associe à chaque prénom de client ({\tt str}) son panier ({\tt dict}). Écrire {\tt clients\_servis(commandes: dict, reserve: dict) -> list} renvoyant la liste des clients dont la commande est valide.
+		\end{enumerate}
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}{\Ctitle}{\stitle}
+	\begin{exampleblock}{Correction -- Question 9}
+		\begin{itemize}
+			\item<1-> \textcolor{OliveGreen}{Construction d'un dictionnaire filtré :}
+				\inputpartPython{seance2.py}{}{\small}{62}{67}
+			\item<2-> \textcolor{OliveGreen}{Dictionnaire de dictionnaires (réutilisation de {\tt commande\_valide}) :}
+				\inputpartPython{seance2.py}{}{\small}{71}{76}
+		\end{itemize}
+	\end{exampleblock}
+\end{frame}
+
+% ==============================================================================
+% BILAN SEANCE 2
+% ==============================================================================
+\begin{frame}{\Ctitle}{\textcolor{yellow}{\textbf{Bilan -- 5 réflexes pour le DS}}}
+	\begin{alertblock}{Points de vigilance (C4 à C6)}
+		\begin{enumerate}
+			\item \textbf{Dictionnaires :} {\tt x in d} teste les \textit{clés} ; toujours vérifier {\tt cle in d} avant {\tt d[cle]} pour éviter {\tt KeyError}.
+			\item \textbf{Mutabilité :} modifier un {\tt dict} (ou {\tt del d[cle]}) dans une fonction modifie l'original sans besoin de {\tt return}.
+			\item \textbf{Spécification \& tests :} préciser rôle, types, préconditions ; inclure au moins un \textit{cas limite} dans les {\tt assert}.
+			\item \textbf{Récursivité :} toujours commencer par le \textit{cas de base}, puis ramener le problème à une taille strictement plus petite.
+			\item \textbf{Réutilisation :} au DS, on peut toujours appeler une fonction d'une question précédente !
+		\end{enumerate}
+	\end{alertblock}
+\end{frame}
+
+\end{document}

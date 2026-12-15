@@ -1,0 +1,485 @@
+\PassOptionsToPackage{dvipsnames,table}{xcolor}
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{DS}
+
+\begin{document}
+\input{\detokenize{/home/fenarius/Travail/Cours/cpge-info/latex/Macros.tex}}
+\ModeConcours
+\DS{PC}{1}{Décembre 2026}
+\newcommand{\SPATH}{/home/fenarius/Travail/Cours/cpge-info/docs/pc/Evaluations/DS/DS1}
+\setboolean{corrige}{false}
+\alertbox{\danger}{Consignes}{
+	\begin{itemize}
+		\item[\textbullet] Durée de l'épreuve : \textbf{2 heures}. Aucun document ni matériel électronique n'est autorisé.
+		\item[\textbullet] On pourra toujours librement utiliser une fonction demandée à une question précédente même si cette question n'a pas été traitée.
+		\item[\textbullet] Veillez à présenter vos idées et vos réponses partielles même si vous ne trouvez pas la solution complète à une question.
+		\item[\textbullet] La clarté et la lisibilité de la rédaction, des requêtes \textsc{sql} et des programmes Python sont des éléments de notation.
+	\end{itemize}
+}
+
+% ==============================================================================
+% EXERCICE 1 : SQL
+% ==============================================================================
+\begin{Exercise}[title = {Base de données -- Suivi de la qualité de l'air}] \\
+	Un organisme de surveillance de la qualité de l'air gère un réseau de stations de mesure réparties sur le territoire français. Les données recueillies sont stockées dans une base de données relationnelle constituée de trois tables : {\tt Station}, {\tt Polluant} et {\tt Mesure}.
+
+	\begin{center}
+		\renewcommand{\arraystretch}{1.15}
+		\begin{tabular}{|l>{\footnotesize\sc}r|}
+			\hline
+			\multicolumn{2}{|c|}{\cellcolor{lightgray}\textbf{Station}} \\
+			\hline
+			\underline{\tt id\_station} & int \\
+			{\tt nom} & text \\
+			{\tt ville} & text \\
+			{\tt region} & text \\
+			{\tt altitude} & int \\
+			\hline
+		\end{tabular}
+		\qquad
+		\begin{tabular}{|l>{\footnotesize\sc}r|}
+			\hline
+			\multicolumn{2}{|c|}{\cellcolor{lightgray}\textbf{Polluant}} \\
+			\hline
+			\underline{\tt code\_pol} & text \\
+			{\tt libelle} & text \\
+			{\tt seuil\_alerte} & float \\
+			\hline
+		\end{tabular}
+		\qquad
+		\begin{tabular}{|l>{\footnotesize\sc}r|}
+			\hline
+			\multicolumn{2}{|c|}{\cellcolor{lightgray}\textbf{Mesure}} \\
+			\hline
+			\underline{\tt id\_mesure} & int \\
+			{\tt \# id\_station} & int \\
+			{\tt \# code\_pol} & text \\
+			{\tt date\_mesure} & text \\
+			{\tt concentration} & float \\
+			\hline
+		\end{tabular}
+	\end{center}
+
+	On précise la signification des attributs :
+	\begin{itemize}
+		\item dans {\tt Station} : {\tt id\_station} est l'identifiant unique de la station, {\tt nom} son nom, {\tt ville} la commune d'implantation, {\tt region} la région administrative et {\tt altitude} son altitude en mètres ;
+		\item dans {\tt Polluant} : {\tt code\_pol} est le code chimique unique du polluant (par exemple {\tt 'NO2'}, {\tt 'O3'}, {\tt 'PM10'}, {\tt 'SO2'}), {\tt libelle} son nom complet et {\tt seuil\_alerte} la concentration (en $\mu\text{g/m}^3$) au-delà de laquelle une alerte est déclenchée ;
+		\item dans {\tt Mesure} : {\tt id\_mesure} est l'identifiant unique du relevé, {\tt id\_station} la station ayant effectué le relevé, {\tt code\_pol} le polluant mesuré, {\tt date\_mesure} la date du relevé au format {\tt 'AAAA-MM-JJ'} et {\tt concentration} la concentration mesurée en $\mu\text{g/m}^3$.
+	\end{itemize}
+
+	Voici un extrait du contenu de chacune des trois tables :
+	\begin{center}
+		\footnotesize
+		\renewcommand{\arraystretch}{1.1}
+		\begin{tabular}{|c|l|l|l|c|}
+			\multicolumn{5}{c}{\textbf{Extrait de {\tt Station}}} \\
+			\hline
+			\rowcolor{lightgray} {\tt id\_station} & {\tt nom} & {\tt ville} & {\tt region} & {\tt altitude} \\
+			\hline
+			1 & Chamonix-Centre & Chamonix & Auvergne-Rhône-Alpes & 1035 \\
+			2 & Grenoble-Les Frênes & Grenoble & Auvergne-Rhône-Alpes & 214 \\
+			3 & Lyon-Centre & Lyon & Auvergne-Rhône-Alpes & 175 \\
+			4 & Saint-Denis-Parc & Saint-Denis & La Réunion & 35 \\
+			\hline
+		\end{tabular}
+
+		\medskip
+
+		\begin{tabular}{|c|l|c|}
+			\multicolumn{3}{c}{\textbf{Extrait de {\tt Polluant}}} \\
+			\hline
+			\rowcolor{lightgray} {\tt code\_pol} & {\tt libelle} & {\tt seuil\_alerte} \\
+			\hline
+			NO2 & Dioxyde d'azote & 200.0 \\
+			O3 & Ozone & 180.0 \\
+			PM10 & Particules fines PM10 & 80.0 \\
+			\hline
+		\end{tabular}
+
+		\medskip
+
+		\begin{tabular}{|c|c|c|c|c|}
+			\multicolumn{5}{c}{\textbf{Extrait de {\tt Mesure}}} \\
+			\hline
+			\rowcolor{lightgray} {\tt id\_mesure} & {\tt id\_station} & {\tt code\_pol} & {\tt date\_mesure} & {\tt concentration} \\
+			\hline
+			101 & 1 & O3 & 2026-07-14 & 195.5 \\
+			102 & 2 & NO2 & 2026-01-20 & 48.2 \\
+			103 & 3 & NO2 & 2026-02-11 & 215.0 \\
+			104 & 4 & O3 & 2026-08-03 & 62.0 \\
+			\hline
+		\end{tabular}
+	\end{center}
+	\smallskip
+
+	\noindent \textit{Remarque :} Les dates étant stockées au format {\tt 'AAAA-MM-JJ'}, l'ordre lexicographique coïncide avec l'ordre chronologique. Les opérateurs de comparaison ({\tt <}, {\tt <=}, {\tt >}, {\tt >=}, {\tt =}) ainsi que {\tt LIKE} sont donc utilisables directement sur l'attribut {\tt date\_mesure} (par exemple {\tt '2026-01-20' < '2026-07-14'}).
+
+	\Question{Identifier la clé primaire ainsi que les clés étrangères de la table {\tt Mesure}, en précisant pour chaque clé étrangère la table et l'attribut auxquels elle fait référence. Expliquer brièvement pourquoi l'on choisit de répartir les données dans trois tables plutôt que dans une unique table.}
+	\tcor{
+		\begin{itemize}
+			\item La clé primaire de la table {\tt Mesure} est {\tt id\_mesure}.
+			\item La table {\tt Mesure} possède deux clés étrangères : {\tt id\_station}, qui référence la clé primaire {\tt id\_station} de la table {\tt Station}, et {\tt code\_pol}, qui référence la clé primaire {\tt code\_pol} de la table {\tt Polluant}.
+			\item Regrouper toutes les données dans une unique table entraînerait une forte redondance (le nom, la ville, la région, l'altitude d'une station ainsi que le libellé et le seuil d'alerte d'un polluant seraient répétés à chaque mesure), ce qui gaspille de l'espace de stockage et expose à des anomalies lors des mises à jour (par exemple si un seuil d'alerte est modifié).
+		\end{itemize}
+	}
+
+	\Question{Écrire une requête \textsc{sql} renvoyant le nom et la ville des stations d'altitude strictement supérieure à $800$ mètres situées dans la région {\tt 'Auvergne-Rhône-Alpes'}, classées par altitude décroissante.}
+	\ifcorrige
+\begin{minted}{sql}
+SELECT nom, ville
+FROM Station
+WHERE region = 'Auvergne-Rhône-Alpes' AND altitude > 800
+ORDER BY altitude DESC;
+\end{minted}
+	\fi
+
+	\Question{Écrire une requête \textsc{sql} renvoyant, sans doublon, le nom des stations ayant enregistré au moins une mesure du polluant de code {\tt 'O3'} au cours de l'année $2026$.}
+	\ifcorrige
+\begin{minted}{sql}
+SELECT DISTINCT Station.nom
+FROM Station
+JOIN Mesure ON Station.id_station = Mesure.id_station
+WHERE Mesure.code_pol = 'O3'
+  AND Mesure.date_mesure >= '2026-01-01'
+  AND Mesure.date_mesure <= '2026-12-31';
+\end{minted}
+	\fi
+	\tcor{On peut également remplacer les deux conditions sur {\tt date\_mesure} par {\tt Mesure.date\_mesure LIKE '2026-\%'}.}
+
+	\Question{Écrire une requête \textsc{sql} renvoyant, pour chaque région présente dans la base, le nom de la région, le nombre de stations qui y sont implantées ainsi que leur altitude moyenne. Les résultats devront être triés par nombre décroissant de stations.}
+	\ifcorrige
+\begin{minted}{sql}
+SELECT region, COUNT(*) AS nb_stations, AVG(altitude) AS alt_moyenne
+FROM Station
+GROUP BY region
+ORDER BY nb_stations DESC;
+\end{minted}
+	\fi
+
+	\Question{On parle de \emph{dépassement de seuil d'alerte} lorsqu'une mesure présente une concentration strictement supérieure au {\tt seuil\_alerte} du polluant correspondant. Écrire une requête \textsc{sql} renvoyant la date de la mesure, le nom de la station, le libellé du polluant et la concentration mesurée pour l'ensemble des dépassements de seuil d'alerte, classés par ordre chronologique croissant.}
+	\ifcorrige
+\begin{minted}{sql}
+SELECT Mesure.date_mesure, Station.nom, Polluant.libelle, Mesure.concentration
+FROM Mesure
+JOIN Station ON Mesure.id_station = Station.id_station
+JOIN Polluant ON Mesure.code_pol = Polluant.code_pol
+WHERE Mesure.concentration > Polluant.seuil_alerte
+ORDER BY Mesure.date_mesure ASC;
+\end{minted}
+	\fi
+
+	\Question{Écrire une requête \textsc{sql} renvoyant, pour le polluant de code {\tt 'NO2'}, le nom de chaque station et la concentration moyenne qui y a été mesurée, en ne conservant que les stations ayant effectué au moins $100$ mesures de {\tt 'NO2'} et dont la concentration moyenne en {\tt 'NO2'} est strictement supérieure à $40{,}0\,\mu\text{g/m}^3$.}
+	\ifcorrige
+\begin{minted}{sql}
+SELECT Station.nom, AVG(Mesure.concentration) AS conc_moyenne
+FROM Station
+JOIN Mesure ON Station.id_station = Mesure.id_station
+WHERE Mesure.code_pol = 'NO2'
+GROUP BY Station.id_station, Station.nom
+HAVING COUNT(*) >= 100 AND AVG(Mesure.concentration) > 40.0;
+\end{minted}
+	\fi
+	\tcor{Regrouper par {\tt Station.id\_station, Station.nom} permet d'éviter toute confusion éventuelle si deux stations portaient le même nom.}
+
+	\Question{Écrire une requête \textsc{sql} renvoyant l'identifiant et le nom des stations qui n'ont \textit{jamais} enregistré de dépassement de seuil d'alerte (quel que soit le polluant).}
+	\ifcorrige
+\begin{minted}{sql}
+SELECT id_station, nom
+FROM Station
+EXCEPT
+SELECT Station.id_station, Station.nom
+FROM Station
+JOIN Mesure ON Station.id_station = Mesure.id_station
+JOIN Polluant ON Mesure.code_pol = Polluant.code_pol
+WHERE Mesure.concentration > Polluant.seuil_alerte;
+\end{minted}
+	\fi
+	\tcor{Une solution équivalente consiste à utiliser une sous-requête avec {\tt WHERE id\_station NOT IN (SELECT Mesure.id\_station FROM Mesure JOIN Polluant ON Mesure.code\_pol = Polluant.code\_pol WHERE Mesure.concentration > Polluant.seuil\_alerte)}.}
+
+\end{Exercise}
+
+\newpage
+
+% ==============================================================================
+% EXERCICE 2 : PROGRAMMATION DYNAMIQUE
+% ==============================================================================
+\begin{Exercise}[title = {Traversée optimale d'une grille carrée}] \\
+	On considère une grille carrée $M$ de taille $n \times n$ (avec $n \ge 1$) contenant des entiers relatifs (positifs, nuls ou négatifs). En Python, cette grille est représentée par une liste {\tt grille} de $n$ listes de longueur $n$, de sorte que le coefficient situé à la ligne d'indice $i$ et à la colonne d'indice $j$ (pour $(i, j) \in \intN{0}{n-1}^2$) est donné par {\tt grille[i][j]}.
+
+	On souhaite traverser la grille en partant de la case en haut à gauche d'indice $(0, 0)$ pour rejoindre la case en bas à droite d'indice $(n-1, n-1)$. Depuis une case $(i, j)$, seuls trois déplacements élémentaires sont autorisés (à condition de rester dans la grille) :
+	\begin{itemize}
+		\item vers la droite : de $(i, j)$ vers $(i, j+1)$ ;
+		\item vers le bas : de $(i, j)$ vers $(i+1, j)$ ;
+		\item en diagonale bas-droite : de $(i, j)$ vers $(i+1, j+1)$.
+	\end{itemize}
+
+	Un \emph{chemin valide} de $(0, 0)$ à $(n-1, n-1)$ est une suite de coordonnées $[(i_0, j_0), (i_1, j_1), \dots, (i_k, j_k)]$ telle que $(i_0, j_0) = (0, 0)$, $(i_k, j_k) = (n-1, n-1)$, chaque case appartient à $\intN{0}{n-1}^2$, et pour tout $p \in \intN{0}{k-1}$, le passage de $(i_p, j_p)$ à $(i_{p+1}, j_{p+1})$ correspond à l'un des trois déplacements autorisés.
+
+	La \emph{somme d'un chemin} est la somme des coefficients des cases traversées (cases de départ et d'arrivée incluses) : $\displaystyle \sum_{p=0}^{k} M[i_p][j_p]$. Le but du problème est de déterminer la \textit{somme maximale} d'un chemin valide ainsi qu'un chemin la réalisant.
+
+	Dans tout l'exercice, on illustrera les algorithmes sur la grille $M_0$ de taille $4 \times 4$ ci-dessous :
+	\begin{center}
+		\renewcommand{\arraystretch}{1.25}
+		\begin{tabular}{c|P{0.9cm}|P{0.9cm}|P{0.9cm}|P{0.9cm}|}
+			\multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize $j=0$} & \multicolumn{1}{c}{\footnotesize $j=1$} & \multicolumn{1}{c}{\footnotesize $j=2$} & \multicolumn{1}{c}{\footnotesize $j=3$} \\
+			\cline{2-5}
+			{\footnotesize $i=0$} & $2$ & $6$ & $-5$ & $-4$ \\
+			\cline{2-5}
+			{\footnotesize $i=1$} & $3$ & $-4$ & $2$ & $-3$ \\
+			\cline{2-5}
+			{\footnotesize $i=2$} & $-2$ & $8$ & $-6$ & $4$ \\
+			\cline{2-5}
+			{\footnotesize $i=3$} & $-1$ & $5$ & $3$ & $2$ \\
+			\cline{2-5}
+		\end{tabular}
+	\end{center}
+	\smallskip
+
+	\ExePart[name = Modélisation et manipulation de chemins]
+
+	\Question{Sur la grille $M_0$, vérifier que le chemin $c = [(0, 0), (0, 1), (1, 2), (2, 2), (3, 3)]$ est valide et calculer sa somme. Proposer un autre chemin valide sur $M_0$ de somme strictement supérieure.}
+	\tcor{
+		\begin{itemize}
+			\item Le chemin $c$ démarre en $(0, 0)$, arrive en $(3, 3)$, reste dans $\intN{0}{3}^2$ et enchaîne successivement les déplacements $(0, 1)$ (droite), $(1, 1)$ (diagonale), $(1, 0)$ (bas) et $(1, 1)$ (diagonale) : il est donc bien valide.
+			\item Sa somme vaut $2 + 6 + 2 + (-6) + 2 = 6$.
+			\item Par exemple, le chemin $[(0, 0), (0, 1), (1, 2), (2, 3), (3, 3)]$ est valide et a pour somme $2 + 6 + 2 + 4 + 2 = 16 > 6$ (on verra plus loin que la somme maximale vaut $23$).
+		\end{itemize}
+	}
+
+	\Question{Écrire en Python une fonction \mintinline{python}{est_chemin_valide(n, chemin)} qui prend en paramètres un entier $n \ge 1$ et une liste de couples d'entiers \mintinline{python}{chemin}, et renvoie \mintinline{python}{True} si \mintinline{python}{chemin} est un chemin valide de $(0, 0)$ à $(n-1, n-1)$ dans une grille de taille $n \times n$, et \mintinline{python}{False} sinon.}
+	\ifcorrige
+\begin{minted}{python}
+def est_chemin_valide(n, chemin):
+    if len(chemin) == 0:
+        return False
+    if chemin[0] != (0, 0) or chemin[-1] != (n - 1, n - 1):
+        return False
+    for k in range(len(chemin) - 1):
+        i1, j1 = chemin[k]
+        i2, j2 = chemin[k + 1]
+        if (i2 - i1, j2 - j1) not in ((0, 1), (1, 0), (1, 1)):
+            return False
+        if not (0 <= i2 < n and 0 <= j2 < n):
+            return False
+    return True
+\end{minted}
+	\fi
+
+	\Question{Écrire en Python une fonction \mintinline{python}{somme_chemin(grille, chemin)} qui prend en paramètres une grille carrée \mintinline{python}{grille} et un chemin supposé valide \mintinline{python}{chemin}, et renvoie la somme des coefficients rencontrés le long de ce chemin.}
+	\ifcorrige
+\begin{minted}{python}
+def somme_chemin(grille, chemin):
+    total = 0
+    for i, j in chemin:
+        total += grille[i][j]
+    return total
+\end{minted}
+	\fi
+	\Question{Justifier que la longueur (en nombre de cases) d'un chemin valide dans une grille $n \times n$ est comprise entre $n$ et $2n - 1$, et en déduire la complexité temporelle dans le pire des cas de \mintinline{python}{somme_chemin} en fonction de $n$.}
+	\tcor{
+		La somme des coordonnées $i + j$ vaut $0$ au départ en $(0, 0)$ et $2n - 2$ à l'arrivée en $(n-1, n-1)$. À chaque déplacement, $i + j$ augmente de $1$ (droite ou bas) ou de $2$ (diagonale). Le nombre de déplacements est donc au minimum $n - 1$ (uniquement des diagonales) et au maximum $2n - 2$ (aucune diagonale), ce qui correspond (en incluant la case de départ) à un nombre de cases compris entre $n$ et $2n - 1$.\\
+		La boucle de \mintinline{python}{somme_chemin} effectue au plus $2n - 1$ itérations, chacune en temps constant $\GO(1)$ : sa complexité temporelle dans le pire des cas est donc linéaire, en $\GO(n)$.
+	}
+
+	\ExePart[name = Approche exhaustive]
+
+	Une première idée consiste à énumérer tous les chemins valides de $(0, 0)$ à $(n-1, n-1)$, à calculer la somme de chacun d'eux, puis à conserver le maximum. On cherche ici à évaluer le coût d'une telle approche.
+	\Question{On note $C(n)$ le nombre de chemins valides de $(0, 0)$ à $(n-1, n-1)$. Montrer que $C(n) \ge 2^{n-1}$. \textit{Indication : on pourra considérer les $n-1$ changements de colonne nécessaires pour atteindre la colonne $n-1$, chacun pouvant s'effectuer par un déplacement vers la droite ou en diagonale.}}
+	\tcor{
+		Considérons les chemins construits en effectuant d'abord $n - 1$ déplacements, chacun choisi librement entre « vers la droite » $(0, 1)$ et « en diagonale » $(1, 1)$. À chaque étape, l'indice de colonne augmente de $1$ et l'indice de ligne augmente de $0$ ou $1$ : après ces $n - 1$ déplacements depuis $(0, 0)$, on se trouve sur une case $(i, n - 1)$ avec $0 \le i \le n - 1$, toujours dans la grille. On complète ensuite de manière unique le chemin par $(n - 1 - i)$ déplacements « vers le bas » $(1, 0)$ jusqu'à $(n - 1, n - 1)$.\\
+		Il existe $2^{n-1}$ suites possibles pour ces $n - 1$ premiers déplacements, conduisant à $2^{n-1}$ chemins valides deux à deux distincts. On en déduit que $C(n) \ge 2^{n-1}$.
+	}
+	\Question{En déduire un minorant de la complexité d'une méthode énumérant tous les chemins et calculant la somme de chacun d'eux pour résoudre le problème. Conclure quant à la faisabilité d'une telle méthode.}
+	\tcor{
+		Chaque chemin valide comporte au moins $n$ cases, donc le calcul de sa somme nécessite au moins $n$ opérations. Comme il existe $C(n) \ge 2^{n-1}$ chemins valides, le nombre total d'opérations d'une méthode exhaustive est minoré par $n \cdot 2^{n-1}$ (complexité au moins exponentielle en $n$).\\
+		Cette approche est donc impraticable dès que $n$ atteint quelques dizaines (par exemple, pour $n = 40$, $2^{39} > 5 \times 10^{11}$ chemins à explorer).
+	}
+
+	\ExePart[name = Coefficient maximal à chaque déplacement]
+
+	On considère à présent la méthode qui consiste, à chaque déplacement, à choisir la case voisine accessible (droite, bas ou diagonale bas-droite, dans les limites de la grille) qui contient le coefficient le plus élevé.
+	\Question{Dans quel type d'algorithme se classe cette approche ? Justifier votre réponse.}
+	\tcor{
+		Il s'agit d'un \textbf{algorithme glouton} : la solution est construite étape par étape en effectuant à chaque pas le choix qui paraît localement optimal (le plus grand coefficient parmi les voisins immédiats), sans jamais remettre en cause les choix précédents.
+	}
+	\Question{Appliquer à la main cette stratégie sur la grille $M_0$ en indiquant à chaque étape les cases candidates, le choix effectué, le chemin final obtenu et sa somme.}
+	\tcor{
+		Sur $M_0$, en partant de $(0, 0)$ (valeur $2$) :
+		\begin{itemize}
+			\item depuis $(0, 0)$, les voisins accessibles sont $(0, 1) : 6$, $(1, 0) : 3$ et $(1, 1) : -4$ $\longrightarrow$ choix $(0, 1)$ ;
+			\item depuis $(0, 1)$, les voisins accessibles sont $(0, 2) : -5$, $(1, 1) : -4$ et $(1, 2) : 2$ $\longrightarrow$ choix $(1, 2)$ ;
+			\item depuis $(1, 2)$, les voisins accessibles sont $(1, 3) : -3$, $(2, 2) : -6$ et $(2, 3) : 4$ $\longrightarrow$ choix $(2, 3)$ ;
+			\item depuis $(2, 3)$ (bord droit), seul $(3, 3) : 2$ est accessible $\longrightarrow$ choix $(3, 3)$.
+		\end{itemize}
+		Le chemin obtenu est donc $[(0, 0), (0, 1), (1, 2), (2, 3), (3, 3)]$, de somme $2 + 6 + 2 + 4 + 2 = 16$.
+	}
+	\Question{Cette stratégie permet-elle toujours d'obtenir la somme maximale ? Justifier à l'aide d'un chemin de $M_0$ donnant une somme strictement supérieure.}
+	\tcor{
+		Cette stratégie n'est \textbf{pas optimale} : sur $M_0$, le chemin valide $[(0, 0), (1, 0), (2, 1), (3, 1), (3, 2), (3, 3)]$ a par exemple une somme de $2 + 3 + 8 + 5 + 3 + 2 = 23 > 16$.
+	}
+
+	\Question{Écrire en Python une fonction prenant en paramètre une grille carrée \mintinline{python}{grille}, qui met en œuvre cette stratégie (en cas d'égalité entre plusieurs voisines accessibles, on choisira librement l'une d'elles) et renvoie le couple \mintinline{python}{(somme, chemin)} formé de la somme obtenue et du chemin parcouru.}
+	\ifcorrige
+\begin{minted}{python}
+def chemin_glouton(grille):
+    n = len(grille)
+    i, j = 0, 0
+    chemin = [(0, 0)]
+    somme = grille[0][0]
+    while (i, j) != (n - 1, n - 1):
+        meilleur_val = None
+        meilleur_pos = None
+        for di, dj in ((0, 1), (1, 0), (1, 1)):
+            ni, nj = i + di, j + dj
+            if ni < n and nj < n:
+                if meilleur_val is None or grille[ni][nj] > meilleur_val:
+                    meilleur_val = grille[ni][nj]
+                    meilleur_pos = (ni, nj)
+        i, j = meilleur_pos
+        chemin.append((i, j))
+        somme += meilleur_val
+    return somme, chemin
+\end{minted}
+	\fi
+	\Question{Déterminer la complexité temporelle en fonction de $n$ de la fonction écrite à la question précédente.}
+	\tcor{
+		La boucle \mintinline{python}{while} effectue au plus $2n - 2$ itérations (nombre maximal de déplacements dans un chemin valide) et chaque itération examine au plus $3$ cases voisines, soit un temps constant $\GO(1)$. La complexité temporelle de \mintinline{python}{chemin_glouton} est donc linéaire, en $\GO(n)$.
+	}
+
+	\ExePart[name = Approche par programmation dynamique]
+
+	On résout maintenant le problème par programmation dynamique. Pour tout $(i, j) \in \intN{0}{n-1}^2$, on note $S(i, j)$ la somme maximale d'un chemin valide allant de $(0, 0)$ à $(i, j)$.
+
+	\Question{Exprimer :
+		\begin{itemize}
+			\item les cas de base : $S(0, 0)$, $S(0, j)$ pour $1 \le j \le n-1$, et $S(i, 0)$ pour $1 \le i \le n-1$ ;
+			\item la relation de récurrence permettant de calculer $S(i, j)$ pour $1 \le i \le n-1$ et $1 \le j \le n-1$.
+		\end{itemize}
+		Justifier brièvement que le problème vérifie la propriété de \emph{sous-structure optimale}.
+	}
+	\tcor{
+		\begin{itemize}
+			\item Cas de base :
+			\begin{align*}
+				S(0, 0) &= M[0][0], \\
+				S(0, j) &= S(0, j-1) + M[0][j] \quad \text{pour } 1 \le j \le n-1, \\
+				S(i, 0) &= S(i-1, 0) + M[i][0] \quad \text{pour } 1 \le i \le n-1.
+			\end{align*}
+			\item Relation de récurrence pour $i \ge 1$ et $j \ge 1$ :
+			\[
+				S(i, j) = M[i][j] + \max\big(S(i-1, j),\; S(i, j-1),\; S(i-1, j-1)\big).
+			\]
+			\item \textbf{Sous-structure optimale :} Pour $i \ge 1$ et $j \ge 1$, tout chemin valide optimal de $(0, 0)$ à $(i, j)$ passe, juste avant $(i, j)$, par une case $p \in \{(i-1, j), (i, j-1), (i-1, j-1)\}$. Le préfixe reliant $(0, 0)$ à $p$ est nécessairement un chemin optimal jusqu'à $p$ : s'il existait un chemin de $(0, 0)$ à $p$ de somme strictement supérieure, on pourrait le prolonger par $(i, j)$ pour obtenir un chemin jusqu'à $(i, j)$ strictement meilleur, ce qui est absurde.
+		\end{itemize}
+	}
+
+	\Question{Construire à la main le tableau $S$ des valeurs $S(i, j)$ pour la grille $M_0$. En déduire la somme maximale d'une traversée de $M_0$ ainsi qu'un chemin optimal la réalisant.}
+	\tcor{
+		Tableau des valeurs $S(i, j)$ pour $M_0$ :
+		\begin{center}
+			\renewcommand{\arraystretch}{1.2}
+			\begin{tabular}{c|P{0.9cm}|P{0.9cm}|P{0.9cm}|P{0.9cm}|}
+				\multicolumn{1}{c}{} & \multicolumn{1}{c}{\footnotesize $j=0$} & \multicolumn{1}{c}{\footnotesize $j=1$} & \multicolumn{1}{c}{\footnotesize $j=2$} & \multicolumn{1}{c}{\footnotesize $j=3$} \\
+				\cline{2-5}
+				{\footnotesize $i=0$} & \textbf{2} & 8 & 3 & $-1$ \\
+				\cline{2-5}
+				{\footnotesize $i=1$} & \textbf{5} & 4 & 10 & 7 \\
+				\cline{2-5}
+				{\footnotesize $i=2$} & 3 & \textbf{13} & 7 & 14 \\
+				\cline{2-5}
+				{\footnotesize $i=3$} & 2 & \textbf{18} & \textbf{21} & \textbf{23} \\
+				\cline{2-5}
+			\end{tabular}
+		\end{center}
+		La somme maximale vaut $S(3, 3) = \mathbf{23}$. En remontant depuis $(3, 3)$ vers le prédécesseur réalisant le maximum à chaque étape, on retrouve l'unique chemin optimal :
+		\[
+			[(0, 0), (1, 0), (2, 1), (3, 1), (3, 2), (3, 3)].
+		\]
+	}
+
+	\Question{Expliquer brièvement pourquoi une traduction récursive directe (sans mémorisation) de la relation de récurrence établie précédemment serait inefficace, en identifiant un sous-problème recalculé à plusieurs reprises lors du calcul de $S(2, 2)$.}
+	\tcor{
+		Une fonction récursive naïve souffre d'un \emph{chevauchement de sous-problèmes} : par exemple, le calcul de $S(2, 2)$ appelle $S(1, 2)$, $S(2, 1)$ et $S(1, 1)$, mais les appels à $S(1, 2)$ et $S(2, 1)$ rappellent tous deux $S(1, 1)$ (qui est donc calculé $3$ fois, et $S(0, 0)$ l'est encore davantage). Le nombre d'appels récursifs croît exponentiellement avec $n$.
+	}
+	\Question{Écrire en Python une fonction \mintinline{python}{somme_max_memo(grille)} calculant et renvoyant $S(n-1, n-1)$ par programmation dynamique descendante (\emph{top-down}) à l'aide d'un dictionnaire de mémoïsation.}
+	\tcor{
+		Avec un dictionnaire de mémoïsation \mintinline{python}{memo} associant chaque couple $(i, j)$ à $S(i, j)$, chaque sous-problème n'est calculé qu'une seule fois.
+	}
+	\ifcorrige
+\begin{minted}{python}
+def somme_max_memo(grille):
+    n = len(grille)
+    memo = {}
+
+    def aux(i, j):
+        if (i, j) in memo:
+            return memo[(i, j)]
+        if i == 0 and j == 0:
+            res = grille[0][0]
+        elif i == 0:
+            res = grille[0][j] + aux(0, j - 1)
+        elif j == 0:
+            res = grille[i][0] + aux(i - 1, 0)
+        else:
+            res = grille[i][j] + max(aux(i - 1, j), aux(i, j - 1), aux(i - 1, j - 1))
+        memo[(i, j)] = res
+        return res
+
+    return aux(n - 1, n - 1)
+\end{minted}
+	\fi
+
+	\Question{Écrire en Python une fonction \mintinline{python}{table_sommes_max(grille)} mettant en œuvre l'approche ascendante (\emph{bottom-up}) de la programmation dynamique et renvoyant la matrice carrée \mintinline{python}{S} de taille $n \times n$ telle que \mintinline{python}{S[i][j]} contient $S(i, j)$.\\
+	Déterminer la complexité temporelle de cette fonction en fonction de $n$.}
+	\ifcorrige
+\begin{minted}{python}
+def table_sommes_max(grille):
+    n = len(grille)
+    S = [[0] * n for _ in range(n)]
+    S[0][0] = grille[0][0]
+    for j in range(1, n):
+        S[0][j] = S[0][j - 1] + grille[0][j]
+    for i in range(1, n):
+        S[i][0] = S[i - 1][0] + grille[i][0]
+    for i in range(1, n):
+        for j in range(1, n):
+            S[i][j] = grille[i][j] + max(S[i - 1][j], S[i][j - 1], S[i - 1][j - 1])
+    return S
+\end{minted}
+	\fi
+	\tcor{
+		L'initialisation de la matrice \mintinline{python}{S} et les deux boucles imbriquées remplissent $n^2$ cases, chacune en temps constant $\GO(1)$ (une addition et un maximum de $3$ valeurs). La complexité temporelle est donc quadratique, en $\GO(n^2)$.
+	}
+
+	\Question{Écrire en Python une fonction \mintinline{python}{chemin_optimal(grille)} qui utilise la matrice \mintinline{python}{S} obtenue par un appel à \mintinline{python}{table_sommes_max(grille)} pour reconstruire et renvoyer un chemin valide allant de $(0, 0)$ à $(n-1, n-1)$ de somme maximale (les coordonnées devront être renvoyées dans l'ordre du départ vers l'arrivée).}
+	\ifcorrige
+\begin{minted}{python}
+def chemin_optimal(grille):
+    n = len(grille)
+    S = table_sommes_max(grille)
+    i, j = n - 1, n - 1
+    chemin = [(i, j)]
+    while (i, j) != (0, 0):
+        if i == 0:
+            j -= 1
+        elif j == 0:
+            i -= 1
+        else:
+            m = max(S[i - 1][j], S[i][j - 1], S[i - 1][j - 1])
+            if S[i - 1][j] == m:
+                i -= 1
+            elif S[i][j - 1] == m:
+                j -= 1
+            else:
+                i -= 1
+                j -= 1
+        chemin.append((i, j))
+    chemin.reverse()
+    return chemin
+\end{minted}
+	\fi
+
+\end{Exercise}
+
+\end{document}
