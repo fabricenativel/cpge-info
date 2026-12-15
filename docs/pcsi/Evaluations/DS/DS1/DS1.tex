@@ -6,224 +6,313 @@
 \begin{document}
 
 \input{\detokenize{/home/fenarius/Travail/Cours/cpge-info/latex/Macros.tex}}
-\ModeExercice
-\DS{PCSI}{1}{Décembre 2024}
+\ModeConcours
+\DS{PCSI}{1}{Décembre 2026}
 
 \setboolean{corrige}{false}
 
-
 \alertbox{\danger}{Consignes}{
 	\begin{itemize}
-        \item[\textbullet] La calculatrice n'est \textbf{pas autorisée}.
+		\item[\textbullet] Durée de l'épreuve : \textit{2 heures}. La calculatrice n'est \textit{pas autorisée}.
+		\item[\textbullet] Les programmes demandés doivent être écrits en \textit{Python} (en incluant lorsque c'est pertinent les annotations de type et les vérifications de préconditions par {\tt assert}).
 		\item[\textbullet] On pourra toujours librement utiliser une fonction demandée à une question précédente même si cette question n'a pas été traitée.
 		\item[\textbullet] Veillez à présenter vos idées et vos réponses partielles même si vous ne trouvez pas la solution complète à une question.
 		\item[\textbullet] La clarté et la lisibilité de la rédaction et des programmes sont des éléments de notation.
 	\end{itemize}
 }
 
-\begin{Exercise}[title={Questions de cours}]
-    \Question{Recopier et compléter le tableau suivant en donnant le type et la valeur de l'expression.  Les  lignes sur fond gris sont des exemples déjà complétées afin de vous aider.\\
-    \begin{tabularx}{\linewidth}{|>{\tt}p{7cm}|>{\tt}p{2cm}|X|}
-        \hline
-        Expression & Type & Valeur \\
-        \hline
-        \rowcolor{gray!20} 5 == 3  & bool & {\tt False} \\
-        \hline
-        \rowcolor{gray!20} 3*8 + 1  & int & 25\\
-        \hline
-        3**4 & \comp{int} & \comp{81} \\
-        \hline
-        63\%7 == 0 & \comp{bool} & \comp{True} \\
-        \hline
-        "ah"*3 &  \comp{str} & \comp{"ahahah"}\\
-        \hline
-        10/4 & \comp{float}& \comp{2.5} \\
-        \hline
-        "e" in \{"a":1,"b":3,"c":3\} & \comp{bool} & \comp{True}\\
-        \hline
-        len("math")!=3 & \comp{bool}& \comp{True} \\
-        \hline
-        7//2 == 3.5 & \comp{bool}& \comp{False} \\
-        \hline
-        "20"+"24" & \comp{str} & \comp{"2024"} \\
-        \hline
-        (2+7, 17\%3) & \comp{tuple}& \comp{(9,2)} \\
-        \hline
-        "ab" >= "ac" & \comp{bool}&  \comp{False}\\
-        \hline
-        len([0]*4) & \comp{int} & \comp{4} \\
-        \hline
-        [x for x in range(1,6)] & \comp{list} & \comp{[1, 2, 3, 4, 5]}  \\
-        \hline
-    \end{tabularx}
-    }
-\Question{On suppose définie une variable {\tt l} de type {\tt list} contenant {\tt [2, 3, 5, 7, 11, 13, 17]}}
-\subQuestion{Quel est le contenu de {\tt l[5]} ? Quel est le contenu de {\tt l[1:4]} ?}
-\tcor{{\tt l[5] = 13} et {\tt l[1:4]=[3, 5, 7]}}
-\subQuestion{Donner la valeur de {\tt n} ainsi que le contenu de {\tt l} après exécution de l'instruction \mintinline{python}{n = l.pop()}}
-\tcor{{\tt n = 17} et {\tt l = [2, 3, 5, 7, 11, 13]} car {\tt pop} supprime le dernier élément d'une liste et renvoie cet élément.}
-\subQuestion{Ecrire l'instruction permettant d'ajouter la valeur {\tt 19} à la fin de cette liste.}
-\tcor{\tt l.append(19)}
-\subQuestion{Quel est l'effet de l'instruction {\tt l[0] = l[0] + l[3]} ? }
-\tcor{Le premier élément de la liste {\tt l} est modifié, il devient la somme de son ancienne valeur et de {\tt l[3]} c'est à dire {\tt 2+7 = 9}.}
-\Question{Ecrire un programme (qui peut se limiter à une seule instruction) permettant de créer les listes suivantes :
-\begin{itemize}
-    \item[\textbullet] {\tt lst1} qui contient 14 fois l'entier 42.
-    \item[\textbullet] {\tt lst2} qui contient les entiers de 1 à 100.
-    \item[\textbullet] {\tt lst3} qui contient les 20 premières puissances positives de 2 (c'est à dire $2^0, 2^1, \dots, 2^{19}$) 
-\end{itemize}
-}
-\tcor{
-    \begin{itemize}
-        \item[\textbullet] {\tt lst1} qui contient 14 fois l'entier 42. \\
-        {\tt lst1 = [14]*42}
-        \item[\textbullet] {\tt lst2} qui contient les entiers de 1 à 100.\\
-        {\tt lst2 = [i for i in range(1,101)]}
-        \item[\textbullet] {\tt lst3} qui contient les 20 premières puissances positives de 2 (c'est à dire $2^0, 2^1, \dots, 2^{19}$) \\
-        {\tt lst3 = [2**i for i in range(0,20)]}
-    \end{itemize}
-    }
+% ==============================================================================
+% EXERCICE 1 : QUESTIONS DE COURS (C0, C1, C2, C3, C5)
+% ==============================================================================
+\begin{Exercise}[title = {Questions de cours}]\\
+	\Question{Recopier et compléter le tableau suivant en indiquant le \textit{type} et la \textit{valeur} de chaque expression Python. Les deux premières lignes sur fond gris sont des exemples déjà complétés.\\[0.15cm]
+		\renewcommand{\arraystretch}{1.15}
+		\begin{tabularx}{\linewidth}{|>{\tt}p{6.8cm}|>{\tt}p{2.2cm}|>{\tt}X|}
+			\hline
+			\textrm{\textbf{Expression}} & \textrm{\textbf{Type}} & \textrm{\textbf{Valeur}} \\
+			\hline
+			\rowcolor{gray!20} 5 == 3 & bool & False \\
+			\hline
+			\rowcolor{gray!20} 3 * 8 + 1 & int & 25 \\
+			\hline
+			17 // 5 & \comp{int} & \comp{3} \\
+			\hline
+			17 / 5 & \comp{float} & \comp{3.4} \\
+			\hline
+			2 ** 5 & \comp{int} & \comp{32} \\
+			\hline
+			"PC" * 2 + "SI" & \comp{str} & \comp{"PCPCSI"} \\
+			\hline
+			len([0] * 6) & \comp{int} & \comp{6} \\
+			\hline
+			(13 \% 4, 13 // 4) & \comp{tuple} & \comp{(1, 3)} \\
+			\hline
+			[2 * k + 1 for k in range(4)] & \comp{list} & \comp{[1, 3, 5, 7]} \\
+			\hline
+			3 in \{1: 3, 2: 5, 4: 3\} & \comp{bool} & \comp{False} \\
+			\hline
+			"physique"[2:6] & \comp{str} & \comp{"ysiq"} \\
+			\hline
+			10 \% 3 == 1 and 4 > 5 & \comp{bool} & \comp{False} \\
+			\hline
+		\end{tabularx}
+	}
 
+	\Question{Opérateurs, tests et boucles {\tt range} :
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item Écrire en Python une expression booléenne traduisant chacune des conditions suivantes : (a) l'entier {\tt n} est pair ; (b) l'entier {\tt n} est divisible à la fois par $3$ et par $5$ ; (c) le réel {\tt x} appartient à l'intervalle $[0, 20]$ ; (d) la chaîne de caractères {\tt s} n'est pas vide.
+			\item Donner la suite exacte des valeurs successivement prises par la variable {\tt i} dans les boucles suivantes : \mintinline{python}{for i in range(5)}, \mintinline{python}{for i in range(2, 10, 3)} et \mintinline{python}{for i in range(10, 2, -2)}.
+		\end{itemize}
+	}
+	\tcor{
+		\begin{itemize}
+			\item (a) {\tt n \% 2 == 0} ; (b) {\tt n \% 3 == 0 and n \% 5 == 0} (ou {\tt n \% 15 == 0}) ; (c) {\tt 0 <= x <= 20} (ou {\tt x >= 0 and x <= 20}) ; (d) {\tt len(s) > 0} (ou {\tt s != ""}).
+			\item {\tt range(5)} : {\tt 0, 1, 2, 3, 4} ; {\tt range(2, 10, 3)} : {\tt 2, 5, 8} ; {\tt range(10, 2, -2)} : {\tt 10, 8, 6, 4}.
+		\end{itemize}
+	}
+
+	\Question{Écrire l'instruction Python permettant d'importer uniquement la fonction {\tt randint} depuis le module {\tt random}.}
+	\tcor{
+		\mintinline{python}{from random import randint} (on peut également écrire \mintinline{python}{import random}, auquel cas l'appel devra s'écrire {\tt random.randint(a, b)}).
+	}
+
+	\Question{On donne ci-dessous la documentation (\textit{docstring}) de la fonction {\tt randint} du module {\tt random} :
+		\begin{quote}
+			{\tt randint(a, b)} : \textit{renvoie un entier aléatoire {\tt N} tel que {\tt a <= N <= b}.}
+		\end{quote}
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item Écrire une expression utilisant {\tt randint} qui simule le résultat du lancer d'un dé équilibré à $6$ faces (entier compris entre $1$ et $6$).
+			\item Écrire en une seule ligne (par compréhension) une instruction créant une liste {\tt lancers} contenant les résultats de $50$ lancers indépendants d'un dé à $6$ faces.
+		\end{itemize}
+	}
+	\tcor{
+		\begin{itemize}
+			\item \mintinline{python}{randint(1, 6)}
+			\item \mintinline{python}{lancers = [randint(1, 6) for k in range(50)]}
+		\end{itemize}
+	}
+
+	\ifcorrige\else\newpage\fi
+	\Question{On suppose définie la liste \mintinline{python}{valeurs = [4, 9, 2, 7, 5, 11]}.
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item Que valent les expressions {\tt valeurs[-1]} et {\tt valeurs[1:4]} ?
+			\item Pourquoi l'expression {\tt valeurs[len(valeurs)]} déclenche-t-elle une erreur, et quel est le nom de cette erreur ?
+			\item On exécute successivement \mintinline{python}{x = valeurs.pop()} puis \mintinline{python}{valeurs.append(x + 1)}. Quelle est la valeur de {\tt x} et quel est le nouveau contenu de {\tt valeurs} ?
+			\item On exécute ensuite \mintinline{python}{copie = valeurs} puis \mintinline{python}{copie[0] = 99}. Que vaut alors {\tt valeurs[0]} ? Expliquer brièvement pourquoi et indiquer comment créer une copie indépendante de {\tt valeurs}.
+		\end{itemize}
+	}
+	\tcor{
+		\begin{itemize}
+			\item {\tt valeurs[-1]} vaut {\tt 11} (dernier élément) et {\tt valeurs[1:4]} vaut {\tt [9, 2, 7]} (indice $4$ exclu).
+			\item Les indices valides vont de $0$ à {\tt len(valeurs) - 1} : accéder à l'indice {\tt len(valeurs)} sort des bornes et lève une {\tt IndexError}.
+			\item {\tt pop()} retire et renvoie le dernier élément, donc {\tt x} vaut {\tt 11}, puis {\tt append(12)} ajoute {\tt 12} en fin de liste : {\tt valeurs} contient {\tt [4, 9, 2, 7, 5, 12]}.
+			\item {\tt valeurs[0]} vaut {\tt 99}. Les listes étant \textit{mutables}, l'affectation {\tt copie = valeurs} ne duplique pas la liste : les deux variables référencent le même objet en mémoire. Pour créer une copie indépendante, on peut utiliser {\tt valeurs.copy()} (ou {\tt valeurs[:]} ou {\tt [v for v in valeurs]}).
+		\end{itemize}
+	}
+
+	\Question{Création et parcours de listes :
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item Écrire une instruction Python (en une seule ligne) permettant de créer chacune des listes suivantes : {\tt l1} contenant les carrés des entiers de $1$ à $15$ inclus ($1, 4, 9, \dots, 225$) ; {\tt l2} contenant les multiples de $3$ compris entre $0$ et $30$ inclus ; {\tt l3} contenant $20$ fois l'entier $0$.
+			\item Soit {\tt lst} une liste quelconque. Écrire une boucle {\tt for} affichant chaque élément de {\tt lst} en parcourant la liste \textit{par valeurs}, puis une seconde boucle {\tt for} faisant le même affichage en parcourant la liste \textit{par indices}.
+		\end{itemize}
+	}
+	\tcor{
+		\begin{itemize}
+			\item \mintinline{python}{l1 = [k ** 2 for k in range(1, 16)]}, \mintinline{python}{l2 = [3 * k for k in range(11)]} (ou \mintinline{python}{[k for k in range(0, 31, 3)]}), \mintinline{python}{l3 = [0] * 20}.
+			\item Parcours par valeurs : {\tt for elt in lst: print(elt)}.\\
+			Parcours par indices : {\tt for i in range(len(lst)): print(lst[i])}.
+		\end{itemize}
+	}
+
+	\Question{On considère le dictionnaire des masses molaires \mintinline{python}{masses = {"H": 1.0, "C": 12.0, "O": 16.0}}.
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item Que se passe-t-il lors de l'évaluation de {\tt masses["N"]} ?
+			\item Que renvoient les deux expressions booléennes \mintinline{python}{"O" in masses} et \mintinline{python}{16.0 in masses} ?
+			\item Écrire les trois instructions permettant successivement d'ajouter l'azote (clé {\tt "N"}, valeur {\tt 14.0}), de modifier la valeur associée à {\tt "H"} en {\tt 1.008}, puis de supprimer la clé {\tt "C"}.
+			\item Écrire une boucle {\tt for} parcourant {\tt masses} et affichant pour chaque élément son symbole suivi de sa masse molaire (par exemple {\tt H 1.008}).
+		\end{itemize}
+	}
+	\tcor{
+		\begin{itemize}
+			\item La clé {\tt "N"} n'existe pas dans le dictionnaire : Python lève une erreur {\tt KeyError}.
+			\item {\tt "O" in masses} vaut {\tt True} (car {\tt "O"} est une clé), tandis que {\tt 16.0 in masses} vaut {\tt False} (l'opérateur {\tt in} teste uniquement l'appartenance aux \textit{clés}, pas aux valeurs).
+			\item {\tt masses["N"] = 14.0}, puis {\tt masses["H"] = 1.008}, puis {\tt del masses["C"]}.
+			\item {\tt for elem in masses: print(elem, masses[elem])}.
+		\end{itemize}
+	}
+
+	\medskip
+	\alertbox{\livre}{Documentation utile sur les fichiers et les chaînes de caractères}{
+		\begin{itemize}[itemsep=1pt,topsep=2pt]
+			\item[\textbullet] {\tt open(nom, mode)} : ouvre le fichier {\tt nom} et renvoie un descripteur de fichier ({\tt mode = "r"} pour la lecture).
+			\item[\textbullet] {\tt f.readlines()} : lit toutes les lignes du fichier ouvert {\tt f} et renvoie une liste de chaînes de caractères (chaque ligne conservant son caractère de saut de ligne {\tt "\textbackslash n"}).
+			\item[\textbullet] {\tt f.close()} : ferme le fichier {\tt f}.
+			\item[\textbullet] {\tt s.strip()} : renvoie une copie de la chaîne {\tt s} débarrassée des espaces et sauts de ligne en début et en fin.
+		\end{itemize}
+	}
+
+	\Question{Un fichier texte {\tt mesures.txt} contient un nombre flottant par ligne (par exemple {\tt 12.4}, {\tt 15.1}, {\tt -3.5}, \dots). En utilisant les fonctions rappelées ci-dessus, écrire une fonction {\tt lire\_mesures(nom\_fichier: str) -> list} qui ouvre le fichier {\tt nom\_fichier} en lecture, lit toutes ses lignes, ferme le fichier et renvoie la liste des nombres de type {\tt float} correspondants.}
+	\ifcorrige
+		\corpartPython{fichiers_cours.py}{}{}{1}{8}
+	\fi
 \end{Exercise}
 
-\begin{Exercise}[title = {Fonction {\tt mystere}}] \\
-    On considère la fonction {\tt mystere} suivante :
-    \inputpartPython{mystere.py}{}{}{1}{11}
-    \Question{Donner le type attendu pour le paramètre {\tt n} et le type de la valeur renvoyée par cette fonction.}
-    \tcor{Cette fonction prend en argument un entier n et renvoie une liste d'entiers.}
-    \Question{Donner le résultat renvoyé par {\tt mystere} lors des appels suivants :
-    \begin{itemize}
-        \item {\tt mystere(-10)}
-        \item {\tt mystere(0)}
-        \item {\tt mystere(7)}
-    \end{itemize}
-    }
-    \tcor{
-        \begin{itemize}
-            \item {\tt mystere(-10)} : provoque une erreur {\tt AssertionError} et affiche {\tt "L'entier n doit être positif"}
-            \item {\tt mystere(0)} : renvoie {\tt [0]}
-            \item {\tt mystere(7)} : renvoie {\tt [7]}
-        \end{itemize}
-    }
-    \Question{On effectue à présent l'appel {\tt mystere(2025)}, recopier et compléter le tableau suivant qui indique le le contenu des variables, {\tt n, c} et {\tt res} durant l'exécution.\\
-    \begin{tabular}{|l|>{\tt}p{2cm}|>{\tt}p{2cm}|>{\tt}p{3cm}|}
-        \cline{2-4}
-        \multicolumn{1}{l|}{} & n & c & res \\
-        \hline
-        valeurs initiales & 2024 & 0 & [] \\
-        \hline
-        après un tour de la boucle {\tt while} & \comp{\tt 202} & \comp{\tt 4} & \comp{\tt [4]}  \\
-        \hline
-        après deux tour de la boucle {\tt while} & \comp{\tt 20} & \comp{\tt 2} & \comp{\tt [4, 2]} \\
-		\hline
-        après trois tour de la boucle {\tt while} & \comp{\tt 2} & \comp{\tt 0} & \comp{\tt [4, 2, 0]}  \\
-		\hline
-        après quatre tour de la boucle {\tt while} & \comp{\tt 0} & \comp{\tt 2} & \comp{\tt [4, 2, 0, 2]} \\
-		\hline
-      \end{tabular}
-    }
-    \Question{Proposer une spécification pour la fonction {\tt mystere}, en specifiant le type des arguments et du résultat et les éventuelles préconditions.}
-    \tcor{La fonction mystère prend en entrée un entier {\tt n} positif et renvoie la liste des chiffres de ce nombre dans l'ordre inverse. Par exemple {\tt mystere(173)} renvoie {\tt [3, 7, 1]}.}
+\ifcorrige\else\newpage\fi
+
+% ==============================================================================
+% EXERCICE 2 : DEBOGAGE ET TESTS D'UNE FONCTION DE RECHERCHE (C1, C2, C4)
+% ==============================================================================
+\begin{Exercise}[title = {Débogage et tests d'une fonction de recherche}]\\
+	Un élève souhaite écrire en Python une fonction {\tt appartient(lst: list, x) -> bool} qui renvoie {\tt True} si l'élément {\tt x} est présent dans la liste {\tt lst}, et {\tt False} sinon. Il propose le programme suivant :
+	\begin{center}
+		\begin{minipage}{0.92\linewidth}
+\begin{minted}[linenos=true,fontsize=\small]{python}
+def appartient(lst: list, x) -> bool:
+    for elt in lst
+        if elt = x:
+            return true
+        else:
+            return False
+\end{minted}
+		\end{minipage}
+	\end{center}
+
+	\Question{Relever et corriger les trois \textit{erreurs de syntaxe ou d'écriture} présentes dans ce programme (en précisant le numéro de chaque ligne concernée).}
+	\tcor{
+		\begin{itemize}
+			\item Ligne 2 : deux-points {\tt :} manquants en fin d'en-tête de boucle ({\tt for elt in lst:}).
+			\item Ligne 3 : l'opérateur d'affectation {\tt =} est utilisé à la place du test d'égalité {\tt ==} ({\tt if elt == x:}).
+			\item Ligne 4 : le booléen {\tt True} prend une majuscule en Python ({\tt return True} ; en minuscules, {\tt true} est interprété comme une variable non définie et provoque une {\tt NameError}).
+		\end{itemize}
+	}
+
+	\Question{Une fois ces trois erreurs corrigées, la fonction s'exécute sans provoquer d'erreur Python, mais comporte une \textit{erreur de conception}. Proposer un test {\tt assert} mettant en échec cette fonction (prouvant ainsi qu'elle n'est pas conforme à sa spécification) et expliquer précisément l'origine du problème.}
+	\tcor{
+		Exemple de test mettant la fonction en échec : {\tt assert appartient([3, 7, 2], 7) == True} (ou sur la liste vide : {\tt assert appartient([], 5) == False}).\\
+		L'instruction {\tt else: return False} est placée \textit{à l'intérieur} de la boucle {\tt for} : dès le premier élément {\tt 3 != 7}, la fonction renvoie immédiatement {\tt False} et s'arrête sans jamais examiner les éléments suivants (et sur une liste vide, la boucle n'est pas exécutée et la fonction renvoie {\tt None}).
+	}
+
+	\Question{Écrire une version corrigée et conforme à la spécification de la fonction {\tt appartient(lst: list, x) -> bool} (sans utiliser l'opérateur prédéfini {\tt in} pour tester l'appartenance).}
+	\ifcorrige
+		\corpartPython{recherche.py}{}{}{1}{5}
+	\fi
 \end{Exercise}
 
+\smallskip
 
-\begin{Exercise}[title={Lettre(s) majoritaire(s) d'un texte}]\\
-Le but de l'exercice est d'écrire une fonction {\tt plusfrequentes} prenant en argument une chaine de caractère {\tt texte} et renvoyant \textit{la liste} des lettres apparaissant le plus souvent dans {\tt texte}. Par souci de simplification on considère que {\tt texte} ne contient que les 26 lettres de l'alphabet minuscules et non accentuées : {\tt a, b, \dots z}. Par exemple,
-\begin{itemize}
-\item {\tt plusfrequentes("tout va tres bien ici")} renvoie {\tt ['t', 'i']} car ces deux lettres sont les plus fréquentes dans le texte, elles apparaissent toutes les deux 3 fois.
-\item {\tt plusfrequentes("ce petit exemple")} renvoie {\tt ['e']} car la lettre {\tt 'e'} apparaissant cinq fois est la seule plus fréquente.
-\end{itemize}
-\Question{Dans cette on  n'utilise pas de dictionnaire.}
-\subQuestion{Ecrire une fonction itérative {\tt occurrence} qui prend un argument une chaine de caractère {\tt texte} et une lettre {\tt l} et renvoie le nombre d'apparitions de {\tt l} dans {\tt texte}. Par exemple {\tt occurrence("ce petit exemple","t")} renvoie {\tt 2}.}
-\ifcorrige
-\corpartPython{majoritaire.py}{}{}{3}{10}
-\fi
-\subQuestion{Ecrire une version récursive de la fonction {\tt occurrence}}.
-\ifcorrige
-\corpartPython{majoritaire.py}{}{}{12}{19}
-\fi
-\subQuestion{Ecrire une fonction {\tt maximum} qui renvoie le maximum des éléments d'une liste non vide d'entiers.}
-\ifcorrige
-\corpartPython{majoritaire.py}{}{}{20}{25}
-\fi
-\subQuestion{En utilisant les fonction précédentes, écrire la fonction {\tt plusfrequentes} qui répond au problème posé.}
-\ifcorrige
-\corpartPython{majoritaire.py}{}{}{27}{34}
-\fi
-\Question{En utilisant un dictionnaire}
-\subQuestion{Ecrire une fonction {\tt comptabilise} qui prend en argument un texte ne contenant que les lettres {\tt a, b, \dots z} et renvoie un dictionnaire dont les clés sont ces lettres et les valeurs associées leur nombre d'apparitions.}
-\ifcorrige
-\corpartPython{majoritaire.py}{}{}{36}{44}
-\fi
-\subQuestion{En utilisant la fonction précédente, écrire une nouvelle version de la fonction {\tt plusfrequentes}.}
-\ifcorrige
-\corpartPython{majoritaire.py}{}{}{46}{53}
-\fi
+% ==============================================================================
+% EXERCICE 3 : PROGRAMMATION ITERATIVE ET RECURSIVE (C1, C2, C5, C6)
+% ==============================================================================
+\begin{Exercise}[title = {Programmation itérative et récursive}]\\
+	\ExePart[name = Suite de Héron]
+
+	On considère la suite numérique $(u_n)_{n \in \N}$ (dite \textit{suite de Héron}, qui converge rapidement vers $\sqrt{2}$) définie par :
+	\[
+		u_0 = 2 \qquad \text{et, pour tout } n \in \N, \qquad u_{n+1} = \frac{1}{2}\left(u_n + \frac{2}{u_n}\right).
+	\]
+
+	\Question{Écrire en Python une fonction \textit{itérative} {\tt heron\_iter(n: int) -> float} calculant et renvoyant la valeur approchée de $u_n$ à l'aide d'une boucle {\tt for} (on vérifiera la précondition $n \geqslant 0$ par une instruction {\tt assert}).}
+	\ifcorrige
+		\corpartPython{iter_rec.py}{}{}{1}{6}
+	\fi
+
+	\Question{Écrire en Python une fonction \textit{récursive} {\tt heron\_rec(n: int) -> float} calculant et renvoyant la valeur approchée de $u_n$ (on précisera clairement le cas de base).}
+	\ifcorrige
+		\corpartPython{iter_rec.py}{}{}{9}{15}
+	\fi
+	\tcor{
+		Mémoriser le résultat de l'appel récursif dans une variable locale {\tt prec = heron\_rec(n - 1)} évite d'effectuer deux appels récursifs identiques à chaque étape (ce qui ferait exploser le nombre d'appels en $2^n$).
+	}
+
+	\ExePart[name = Montant d'un ticket de caisse]
+
+	Dans une épicerie, le prix unitaire (en euros) de chaque article est stocké dans un dictionnaire Python {\tt prix}, par exemple :
+	\begin{center}
+		\begin{minipage}{0.92\linewidth}
+\begin{minted}[linenos=false,fontsize=\small]{python}
+prix = {"pain": 1.2, "lait": 1.5, "pomme": 0.6, "oeufs": 2.4, "beurre": 2.1}
+\end{minted}
+		\end{minipage}
+	\end{center}
+	Un \textit{panier} (ticket de caisse) est représenté par une liste de noms d'articles (un même article pouvant apparaître plusieurs fois), tous supposés présents comme clés dans {\tt prix}. Le montant d'un panier vide {\tt []} vaut {\tt 0.0}. Par exemple, avec le dictionnaire ci-dessus, le montant du panier \mintinline{python}{["pain", "lait", "pain", "pomme"]} vaut $1{,}2 + 1{,}5 + 1{,}2 + 0{,}6 = 4{,}5$ euros.
+
+	\Question{Écrire en Python une fonction \textit{itérative} {\tt total\_iter(panier: list, prix: dict) -> float} qui renvoie le montant total du panier {\tt panier} à l'aide du dictionnaire {\tt prix}.}
+	\ifcorrige
+		\corpartPython{iter_rec.py}{}{}{18}{22}
+	\fi
+
+	\Question{Écrire en Python une fonction \textit{récursive} {\tt total\_rec(panier: list, prix: dict) -> float} calculant le même montant sans utiliser de boucle.\\
+	\textit{Indication :} pour une liste non vide {\tt panier}, {\tt panier[0]} désigne son premier élément et {\tt panier[1:]} la sous-liste obtenue en retirant ce premier élément.}
+	\ifcorrige
+		\corpartPython{iter_rec.py}{}{}{25}{29}
+	\fi
+
+	\Question{Écrire en Python une fonction {\tt compter\_articles(panier: list) -> dict} qui renvoie un dictionnaire associant à chaque article présent dans {\tt panier} le nombre de fois qu'il y apparaît.\\
+	Par exemple, {\tt compter\_articles(["pain", "lait", "pain", "pomme"])} renvoie :
+	\begin{center}
+		\mintinline{python}{{"pain": 2, "lait": 1, "pomme": 1}}
+	\end{center}}
+	\ifcorrige
+		\corpartPython{iter_rec.py}{}{}{32}{39}
+	\fi
 \end{Exercise}
 
-\begin{Exercise}[title={Validation de carte de crédit}]\\
-Un algorithme (appelé algorithme de Luhn), permet de vérifier qu'un numéro de carte de crédit est valide. Les étapes sont les suivantes :
-\begin{itemize}
-	\item on commence par extraire du numéro la liste des chiffres de rang impair ainsi que celle des chiffres de rang pair, en numérotant les chiffre à partir de la droite. Par exemple, sur le numéro {\tt 437716} cette procédure donne {\tt [3, 7, 6]} pour les chiffres de rang impair et {\tt [1, 7, 4]} pour ceux de rang pair. 
-	\item On double ensuite chaque chiffre de la liste des rangs pairs et si on obtient un chiffre plus grand que 9, alors on le remplace par la somme des deux chiffres qui le compose. Dans l'exemple précédent, la liste des chiffres de rang pair {\tt [1, 7, 4]} devient donc {\tt [2, 5, 8]} car {\tt 14} est remplacé par la somme de ses chiffres donc 5.
-	\item On calcule ensuite la somme des chiffres des deux listes, si le résultat obtenu est divisible par 10 alors le numéro de la carte de crédit est valide. Dans l'exemple précédent, on calcule donc :: \\ {\tt 3 + 7 + 6 + 2 + 5 + 8 = 33},\\ et comme 33 n'est pas divisible par 10, le numéro n'est pas valide.
-\end{itemize}
-\Question{Vérifier que le numéro {\tt 4762} est valide.}
-\tcor{La liste {\tt [2, 7]} est celle des chiffres de rang impair, et la liste {\tt [4, 6]} des chiffres de rang pair donne {\tt [8, 3]} ce qui conduit à une somme totale de {\tt 2+7+8+3 = 20} et donc un numéro valide.}
-\Question{Ecrire une fonction {\tt num\_en\_liste} qui prend en argument un entier et renvoie la liste de ses chiffres. Par exemple, 
-{\tt num\_en\_liste(4762)} renvoie la liste {\tt [4, 7, 6, 2]}.}
-\ifcorrige
-\corpartPython{luhn.py}{}{}{1}{5}
-\fi
-\Question{Ecrire une fonction {\tt pairs\_impairs} qui prend en argument une liste {\tt l} et renvoie deux listes, celles des éléments d'indice impair de {\tt l} et celle  éléments d'indice pairs en numérotant les indices à partir de la droite. Par exemple {\tt pairs\_impairs([4, 7, 6, 2])} renvoie {\tt [4, 6]} et {\tt [7, 2]}}
-\ifcorrige
-\corpartPython{luhn.py}{}{}{7}{17}
-\fi
-\Question{Ecrire une fonction {\tt traite\_pairs} qui prend en argument une liste {\tt l}, ne renvoie rien et modifie cette liste en remplaçant chaque chiffre de la liste par son double. Si le résultat obtenu est supérieur à 9 alors il faut le remplacer par la somme des deux chiffres qui le composent. Par exemple, si  {\tt l=[6, 4]}, après l'appel {\tt traite\_pairs[l]}, le contenu de {\tt l} devient {\tt [3, 8]} en effet {\tt 4} a été remplacé par son double {\tt 8} et {\tt 6} par la somme des chiffres de son double {\tt 12}.}
-\ifcorrige
-\corpartPython{luhn.py}{}{}{19}{24}
-\fi
-\Question{Ecrire une fonction {\tt test\_num\_carte} qui prend en argument un entier et renvoie {\tt True} si c'est le numéro d'une carte de crédit valide et {\tt False} sinon. Par exemple, {\tt test\_num\_carte(4762)} renvoie {\tt True}}.
-\ifcorrige
-\corpartPython{luhn.py}{}{}{26}{33}
-\fi
-\end{Exercise}
+\ifcorrige\else\newpage\fi
 
+% ==============================================================================
+% EXERCICE 4 : FONCTION MYSTERE, DISCIPLINE ET RECURSIVITE (C4, C6)
+% ==============================================================================
+\begin{Exercise}[title = {Analyse d'une fonction et récursivité}]\\
+	On considère la fonction Python {\tt mystere} suivante :
 
+	\inputpartPython{mystere.py}{}{}{1}{7}
 
+	\Question{Donner le résultat (ou l'erreur) produit par chacun des appels suivants : {\tt mystere(-5)}, {\tt mystere(0)} et {\tt mystere(8)}.}
+	\tcor{
+		\begin{itemize}
+			\item {\tt mystere(-5)} : la précondition {\tt assert n >= 0} échoue et déclenche une erreur {\tt AssertionError} avec le message {\tt "n doit être positif ou nul"} ;
+			\item {\tt mystere(0)} : la boucle {\tt while} n'est pas exécutée et la fonction renvoie {\tt 0} ;
+			\item {\tt mystere(8)} : un tour de boucle donne {\tt s = 8} et {\tt n = 0}, la fonction renvoie {\tt 8}.
+		\end{itemize}
+	}
 
-\begin{Exercise}[title = {Chiffrement de César}]
-    
-    \begin{quote}
-        \textit{En cryptographie, le chiffrement par décalage, aussi connu comme le chiffre de César ou le code de César (\dots), est une méthode de chiffrement très simple utilisée par Jules César dans ses correspondances secrètes (ce qui explique le nom « chiffre de César »). }
-        \begin{flushright}
-			(Wikipedia)
-		\end{flushright}
-    \end{quote}
-    
-    Pour coder un texte avec la code de César, on se donne une clé de codage $c$ (un entier entre 1 et 25) puis on décale toutes les lettres de $c$ emplacement dans l'alphabet \textit{en recommençant au début lorsqu'on dépasse le}  Z. Par exemple, si $c=7$, voici la correspondance entre les lettres et leur chiffrement : \medskip
-    \begin{center}
-    \begin{tabular}{|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|>{\small}c|}
-        \hline
-        A & B & C & D & E & F & G & H & I & J & K & L & M & N & O & P & Q & R & S & T & U & V & W & X & Y & Z \\ 
-        \hline
-        H & I & J & K & L & M & N & O & P & Q & R & S & T & U & V & W & X & Y & Z & A & B & C & D & E & F & G \\
-        \hline
-    \end{tabular}
-\end{center} 
-    \medskip
-    On remarquera qu'on a réecrit l'alphabet  à partir du {\sc H} et en revenant au début une fois le {\sc Z} atteint.\\
-    Donc si on décide de chiffrer {\sc "PCSI"} avec une clé de 7, on obtient {\sc "WJZP"}.
-    
-    Le but de l'exercice est d'écrire une fonction {\tt cesar} qui prend en entrée une chaine de caractères et une clé et renvoie la chaine chiffrée avec cette clé. Si les caractères de la chaine ne sont pas des lettres majuscules on les laisse intactes. Par exemple {\tt chiffre("MP2I",1)} renvoie {\tt "NQ2J"} (le {\tt 2} est inchangé).
-    \Question{Ecrire une fonction {\tt codage} qui prend en entrée un entier {\tt decalage} et renvoie un dictionnaire dont les clés sont les lettres majuscules et les valeurs les lettres dans le chiffrement de César avec la clé {\tt decalage}. Par exemple si {\tt decalage} vaut 7, alors les clés de ce dictionnaires sont données sur la première ligne du  tableau ci-dessus et les valeurs correspondantes sur la deuxième ligne.}
-    \ifcorrige
-    \corpartPython{cesar.py}{}{}{1}{7}
-    \fi
-    \Question{Ecrire une fonction {\tt cesar} qui prend en entrée une chaine de caractère {\tt texte} et un entier {\tt decalage} et renvoie cette chaine chiffré avec la clé {\tt decalage}.}
-    \ifcorrige
-    \corpartPython{cesar.py}{}{}{10}{18}
-    \fi
+	\Question{On effectue l'appel {\tt mystere(4075)}. Recopier et compléter le tableau suivant donnant les valeurs des variables {\tt n} et {\tt s} au cours de l'exécution :\\[0.15cm]
+		\begin{center}
+			\renewcommand{\arraystretch}{1.15}
+			\begin{tabular}{|l|>{\tt}c|>{\tt}c|}
+				\cline{2-3}
+				\multicolumn{1}{l|}{} & n & s \\
+				\hline
+				valeurs initiales & 4075 & 0 \\
+				\hline
+				après 1 tour de boucle & \comp{407} & \comp{5} \\
+				\hline
+				après 2 tours de boucle & \comp{40} & \comp{12} \\
+				\hline
+				après 3 tours de boucle & \comp{4} & \comp{12} \\
+				\hline
+				après 4 tours de boucle & \comp{0} & \comp{16} \\
+				\hline
+			\end{tabular}
+		\end{center}
+	}
+
+	\Question{Proposer une \textit{spécification} pour la fonction {\tt mystere} en précisant son rôle, le type de son argument et de son résultat ainsi que ses éventuelles préconditions, puis proposer un jeu de $3$ tests {\tt assert} pertinents (comprenant au moins un cas limite).}
+	\tcor{
+		La fonction {\tt mystere} prend en argument un entier {\tt n} positif ou nul (précondition : $n \geqslant 0$) et renvoie un entier égal à la \textit{somme des chiffres} de {\tt n} en base $10$.\\
+		Exemple de jeu de tests : {\tt assert mystere(0) == 0} (cas limite), {\tt assert mystere(8) == 8} (un seul chiffre), {\tt assert mystere(4075) == 16} (cas général avec un chiffre $0$).
+	}
+
+	\Question{Écrire une version \textit{récursive} {\tt somme\_chiffres\_rec(n: int) -> int} calculant la somme des chiffres d'un entier naturel {\tt n} (on veillera à préciser clairement la condition d'arrêt).}
+	\ifcorrige
+		\corpartPython{mystere.py}{}{}{10}{14}
+	\fi
+
+	\Question{On appelle \textit{racine numérique} d'un entier naturel $n$ le chiffre unique obtenu en remplaçant de manière répétée $n$ par la somme de ses chiffres jusqu'à obtenir un nombre strictement inférieur à $10$. Par exemple, pour $n = 4075$, on obtient $4075 \to 16 \to 7$, donc la racine numérique de $4075$ est $7$.\\
+	En utilisant {\tt somme\_chiffres\_rec}, écrire une fonction \textit{récursive} {\tt racine\_numerique(n: int) -> int} qui renvoie la racine numérique de {\tt n}.}
+	\ifcorrige
+		\corpartPython{mystere.py}{}{}{17}{21}
+	\fi
 \end{Exercise}
 
 \end{document}

@@ -1,0 +1,66 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{Act}
+
+\begin{document}
+\input{\detokenize{/home/fenarius/Travail/Cours/cpge-info/latex/Macros.tex}}
+\ModeExercice
+\TD{9}{OCaml : aspects impératifs}
+
+\setcounter{Exercise}{0}
+
+\begin{Exercise}[title={Typage, pièges impératifs et aliasing}]
+	\Question{Sans utiliser l'interpréteur, indiquer pour chacune des expressions suivantes son type et sa valeur (ou l'erreur déclenchée lors de l'évaluation) :}
+	\subQuestion{\mintinline{ocaml}{let r = ref 3 in r := !r + 2;;}}
+	\subQuestion{\mintinline{ocaml}{let r = ref 3 in r := !r + 2; !r;;}}
+	\subQuestion{\mintinline{ocaml}{let t = [|1; 2; 3|] in t.(0) <- 4; t;;}}
+	\subQuestion{\mintinline{ocaml}{let t = [|1; 2|] in (t = [|1; 2|], t == [|1; 2|]);;}}
+	\subQuestion{\mintinline{ocaml}{let x = ref 0 in if false then x := 1; x := !x + 10; !x;;}}
+	\subQuestion{\mintinline{ocaml}{let a = [|1; 2|] in a.(2);;}}
+	\Question{On exécute \mintinline{ocaml}{let m = Array.make 3 (Array.make 3 0);;} puis \mintinline{ocaml}{m.(0).(1) <- 7;;}. Quel est alors le contenu complet de {\tt m} ? Expliquer pourquoi et proposer deux façons correctes de créer une matrice $3 \times 3$ initialisée à $0$.}
+	\Question{On suppose désormais {\tt m} correctement construite. Si l'on écrit \mintinline{ocaml}{let m2 = Array.copy m;;}, une modification \mintinline{ocaml}{m2.(1).(2) <- 9} affecte-t-elle {\tt m} ? Justifier, puis écrire une fonction {\tt copie\_matrice} de type \mintinline{ocaml}{'a array array -> 'a array array} réalisant une \textit{copie profonde}.}
+\end{Exercise}
+
+\begin{Exercise}[title={Manipulation en place de tableaux}]\\
+	Dans cet exercice, on manipule des tableaux de taille $n$ en modifiant leur contenu \textit{en place} (sans allouer de nouveau tableau).
+	\Question{Écrire une fonction \mintinline{ocaml}{echange : 'a array -> int -> int -> unit} telle que {\tt echange t i j} échange les éléments situés aux indices {\tt i} et {\tt j} dans le tableau {\tt t}.}
+	\Question{Écrire une fonction \mintinline{ocaml}{renverse : 'a array -> unit} qui inverse l'ordre des éléments d'un tableau {\tt t} en temps $\mathcal{O}(n)$ et en espace auxiliaire $\mathcal{O}(1)$. Préciser soigneusement les bornes de la boucle {\tt for}.}
+	\Question{Écrire une fonction \mintinline{ocaml}{rotation_droite : 'a array -> unit} qui décale circulairement tous les éléments d'un tableau d'un cran vers la droite (par exemple, \mintinline{ocaml}{[|1; 2; 3; 4|]} devient \mintinline{ocaml}{[|4; 1; 2; 3|]} ; un tableau vide ou à un élément reste inchangé). On utilisera une boucle \mintinline{ocaml}{for ... downto ...} et on expliquera pourquoi un parcours croissant ne convient pas.}
+	\Question{\textit{(Mélange de Fisher-Yates)} On rappelle que \mintinline{ocaml}{Random.int : int -> int} renvoie un entier tiré uniformément dans $\llbracket 0, k-1 \rrbracket$ lorsqu'on lui passe $k \ge 1$. Écrire une fonction \mintinline{ocaml}{melange : 'a array -> unit} qui parcourt l'indice {\tt i} de $n - 1$ à $1$ (en décroissant), tire aléatoirement {\tt j = Random.int (i + 1)} et échange {\tt t.(i)} avec {\tt t.(j)}. Justifier brièvement pourquoi chacune des $n!$ permutations du tableau est équiprobable.}
+\end{Exercise}
+
+\begin{Exercise}[title={Exceptions et sorties anticipées}]\\
+	En OCaml, les boucles {\tt for} ne possèdent pas d'instruction {\tt break}. On utilise alors une exception et un bloc {\tt try ... with} pour interrompre le parcours dès que le résultat est connu.
+	\Question{Déclarer une exception paramétrée \mintinline{ocaml}{exception Trouve of int}. À l'aide d'une boucle {\tt for} et de cette exception, écrire une fonction \mintinline{ocaml}{indice_premiere : 'a -> 'a array -> int option} qui renvoie {\tt Some i} où {\tt i} est le plus petit indice tel que {\tt t.(i) = x}, ou {\tt None} si {\tt x} n'appartient pas au tableau {\tt t}.}
+	\Question{À l'aide de l'exception prédéfinie {\tt Exit}, écrire une fonction \mintinline{ocaml}{est_trie : 'a array -> bool} testant si un tableau est trié par ordre croissant, en quittant immédiatement la boucle dès qu'une inversion est détectée. Vérifier que votre fonction fonctionne aussi pour un tableau vide ou de taille $1$.}
+	\Question{Écrire une fonction \mintinline{ocaml}{produit_tableau : int array -> int} calculant le produit des éléments d'un tableau d'entiers, en utilisant une exception pour interrompre immédiatement le calcul et renvoyer $0$ dès qu'un élément nul est rencontré.}
+	\Question{Écrire une fonction \mintinline{ocaml}{tete : 'a list -> 'a} qui renvoie le premier élément d'une liste non vide et interrompt l'exécution avec \mintinline{ocaml}{failwith} (et un message explicite) si la liste est vide.}
+\end{Exercise}
+
+\newpage
+
+\begin{Exercise}[title={Matrices en OCaml}]\\
+	On représente une matrice $M$ de taille $n \times p$ ($n \ge 1$, $p \ge 1$) par un tableau de $n$ tableaux de longueur $p$ (type \mintinline{ocaml}{'a array array}), de sorte que le coefficient $M_{i,j}$ est donné par {\tt m.(i).(j)}.
+	\Question{Écrire une fonction \mintinline{ocaml}{trace : int array array -> int} qui vérifie que la matrice est carrée (et appelle \mintinline{ocaml}{failwith} sinon), puis renvoie sa trace $\displaystyle \sum_{i=0}^{n-1} M_{i,i}$.}
+	\Question{Écrire une fonction \mintinline{ocaml}{transposee : 'a array array -> 'a array array} qui renvoie la matrice transposée $M^{\mathsf{T}}$ (de taille $p \times n$) sans modifier {\tt m}.}
+	\Question{Écrire une fonction \mintinline{ocaml}{transposer_en_place : 'a array array -> unit} qui transpose \textit{en place} une matrice carrée $n \times n$. Expliquer le choix des bornes des deux boucles imbriquées.}
+	\Question{Écrire une fonction \mintinline{ocaml}{est_symetrique : 'a array array -> bool} qui teste si une matrice carrée est symétrique en s'arrêtant dès qu'une paire d'indices $(i, j)$ telle que $M_{i,j} \neq M_{j,i}$ est rencontrée.}
+\end{Exercise}
+
+\begin{Exercise}[title={Problème du drapeau hollandais}]\\
+	On dispose d'un tableau \mintinline{ocaml}{t : int array} de longueur $n$ dont tous les éléments appartiennent à $\{0, 1, 2\}$. On souhaite trier {\tt t} \textit{en place}, en un seul parcours ($\mathcal{O}(n)$) et en espace auxiliaire $\mathcal{O}(1)$, afin que tous les $0$ apparaissent en premier, suivis des $1$, puis des $2$.
+
+	Pour cela, on maintient trois références entières {\tt b}, {\tt i} et {\tt r}, initialisées à $0$, $0$ et $n - 1$, de sorte que l'invariant suivant soit vérifié avant chaque itération de la boucle \mintinline{ocaml}{while !i <= !r} :
+	\begin{itemize}
+		\item pour tout $k \in \llbracket 0, !b - 1 \rrbracket$, {\tt t.(k) = 0} ;
+		\item pour tout $k \in \llbracket !b, !i - 1 \rrbracket$, {\tt t.(k) = 1} ;
+		\item pour tout $k \in \llbracket !i, !r \rrbracket$, les éléments n'ont pas encore été examinés ;
+		\item pour tout $k \in \llbracket !r + 1, n - 1 \rrbracket$, {\tt t.(k) = 2}.
+	\end{itemize}
+	\Question{Préciser les opérations à effectuer dans chacun des trois cas possibles pour {\tt t.(!i)} ($0$, $1$ ou $2$) afin de préserver l'invariant. Expliquer en particulier pourquoi on n'incrémente \textit{pas} {\tt i} lorsque {\tt t.(!i) = 2}.}
+	\Question{Dérouler l'algorithme à la main sur le tableau \mintinline{ocaml}{[|2; 0; 1; 2; 1; 0|]} en indiquant les valeurs de {\tt !b}, {\tt !i}, {\tt !r} et le contenu du tableau après chaque itération.}
+	\Question{Écrire en OCaml la fonction \mintinline{ocaml}{drapeau_hollandais : int array -> unit} mettant en œuvre cet algorithme (on pourra réutiliser {\tt echange} de l'exercice 2 et penser à \mintinline{ocaml}{begin ... end} dans les branches du filtrage).}
+	\Question{Prouver la terminaison (à l'aide d'un variant), la correction (à l'aide de l'invariant ci-dessus) et déterminer la complexité temporelle de cette fonction.}
+\end{Exercise}
+
+\end{document}
